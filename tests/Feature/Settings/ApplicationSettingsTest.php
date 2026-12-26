@@ -233,6 +233,16 @@ describe('the open tab', function () {
 });
 
 describe('the palette', function () {
+    test('translates palette labels without changing their values', function () {
+        $this->actingAs($this->admin)
+            ->get(route('application-settings.edit', ['tab' => 'appearance', 'lang' => 'de']))
+            ->assertInertia(fn ($page) => $page
+                ->where('options.baseColors.1.value', 'zinc')
+                ->where('options.baseColors.1.label', 'Zink')
+                ->where('options.accents.1.value', 'blue')
+                ->where('options.accents.1.label', 'Blau'));
+    });
+
     test('reaches the page as custom properties', function () {
         saveSection('appearance', ['base_color' => 'slate', 'accent' => 'blue']);
 

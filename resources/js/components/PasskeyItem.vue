@@ -2,6 +2,7 @@
 import { KeyRound, Trash2 } from '@lucide/vue';
 import { ref } from 'vue';
 import { Button } from '@/components/ui/button';
+import { useTranslations } from '@/composables/useTranslations';
 import {
     Dialog,
     DialogClose,
@@ -22,6 +23,7 @@ const emit = defineEmits<{
 }>();
 
 const isDeleting = ref(false);
+const { t } = useTranslations();
 
 const handleDelete = () => {
     isDeleting.value = true;
@@ -50,10 +52,14 @@ const handleDelete = () => {
                     </span>
                 </div>
                 <p class="text-muted-foreground text-sm">
-                    Added {{ passkey.created_at_diff }}
+                    {{ t('Added :time', { time: passkey.created_at_diff }) }}
                     <template v-if="passkey.last_used_at_diff">
                         <span class="text-muted-foreground/50 mx-1">/</span>
-                        Last used {{ passkey.last_used_at_diff }}
+                        {{
+                            t('Last used :time', {
+                                time: passkey.last_used_at_diff,
+                            })
+                        }}
                     </template>
                 </p>
             </div>

@@ -9,6 +9,7 @@ import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useTranslations } from '@/composables/useTranslations';
 import { edit } from '@/routes/profile';
 import { send } from '@/routes/verification';
 
@@ -25,12 +26,13 @@ defineOptions({
 
 const page = usePage();
 const user = computed(() => page.props.auth.user);
+const { t } = useTranslations();
 </script>
 
 <template>
-    <Head title="Profile settings" />
+    <Head :title="t('Profile settings')" />
 
-    <h1 class="sr-only">Profile settings</h1>
+    <h1 class="sr-only">{{ t('Profile settings') }}</h1>
 
     <div class="flex flex-col space-y-6">
         <Heading

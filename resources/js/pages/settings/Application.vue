@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Form, Head, router } from '@inertiajs/vue3';
+import { Form, Head, router, usePage } from '@inertiajs/vue3';
 import { Check, Pencil, Plus, RotateCcw, X } from '@lucide/vue';
 import { computed, reactive, ref } from 'vue';
 import BrandMark from '@/components/BrandMark.vue';
@@ -38,6 +38,7 @@ import { nameApplication } from '@/lib/consent';
 import type { ScopeOption } from '@/types/administration';
 import type { DurationUnit } from '@/lib/duration';
 import { useTabInUrl } from '@/composables/useTabInUrl';
+import { useTranslations } from '@/composables/useTranslations';
 import { destroy, edit, update } from '@/routes/application-settings';
 
 /**
@@ -111,6 +112,8 @@ const { settings, pinned, tab, options } = defineProps<{
     };
 }>();
 
+const page = usePage();
+const { t } = useTranslations();
 const isPinned = (key: string) => pinned.includes(key);
 
 /*
@@ -158,8 +161,9 @@ const switches = computed(() => [
     {
         name: 'allow_registration',
         label: 'Allow people to register themselves',
-        description:
+        description: t(
             'Off by default. An Identity Provider is rarely open to the public; with this off the registration page does not exist at all, rather than being hidden.',
+        ),
         defaultValue: settings.allow_registration,
     },
     {
@@ -229,7 +233,21 @@ const consentDraft = reactive({
     termsUrl: settings.consent_terms_url ?? '',
 });
 
-const previewApplication = 'Example application';
+const previewApplication = computed(() => t('Example application'));
+const consentHeading = computed({
+    get: () =>
+        consentDraft.heading === 'Continue to {application}'
+            ? t(consentDraft.heading)
+            : consentDraft.heading,
+    set: (value: string) => {
+        consentDraft.heading = value;
+    },
+});
+const scopeLabels: Record<string, string> = {
+    profile: 'Profile',
+    email: 'Email',
+    roles: 'Roles',
+};
 
 const consentPreview = computed(() => ({
     scopes: options.consent.scopes.map((scope) => ({
@@ -237,11 +255,17 @@ const consentPreview = computed(() => ({
         description: consentDraft.scopes[scope.id]?.trim() || scope.description,
     })),
     consent: {
-        heading: nameApplication(consentDraft.heading, previewApplication),
+        heading: nameApplication(
+            consentHeading.value,
+            previewApplication.value,
+        ),
         message:
             consentDraft.message.trim() === ''
-                ? options.consent.defaultMessage
-                : nameApplication(consentDraft.message, previewApplication),
+                ? t(options.consent.defaultMessage)
+                : nameApplication(
+                      consentDraft.message,
+                      previewApplication.value,
+                  ),
         switchAccountUrl: consentDraft.showAccount ? '#' : null,
         privacyUrl: consentDraft.privacyUrl.trim() || null,
         termsUrl: consentDraft.termsUrl.trim() || null,
@@ -300,7 +324,7 @@ function resetToDefaults() {
             >
                 <Button variant="outline" size="sm">
                     <RotateCcw class="size-4" />
-                    Reset
+                    {{ t('Reset') }}
                 </Button>
             </DangerousAction>
         </div>
@@ -360,7 +384,7 @@ function resetToDefaults() {
 
                     <Button type="submit" :disabled="processing">
                         <Spinner v-if="processing" />
-                        Save brand
+                        {{ t('Save brand') }}
                     </Button>
                 </Form>
             </TabsContent>
@@ -432,13 +456,16 @@ function resetToDefaults() {
                     </SettingsField>
 
                     <p class="text-muted-foreground text-sm">
-                        Saving a colour reloads the page, because the palette is
-                        a stylesheet in the document itself.
+                        {{
+                            t(
+                                'Saving a colour reloads the page, because the palette is a stylesheet in the document itself.',
+                            )
+                        }}
                     </p>
 
                     <Button type="submit" :disabled="processing">
                         <Spinner v-if="processing" />
-                        Save appearance
+                        {{ t('Save appearance') }}
                     </Button>
                 </Form>
             </TabsContent>
@@ -492,10 +519,10 @@ function resetToDefaults() {
                         >
                             <span class="grid gap-0.5">
                                 <span class="text-sm font-medium">
-                                    {{ option.label }}
+                                    {{ t(option.label) }}
                                 </span>
                                 <span class="text-muted-foreground text-sm">
-                                    {{ option.description }}
+                                    {{ t(option.description) }}
                                 </span>
                             </span>
                         </RadioCards>
@@ -515,10 +542,10 @@ function resetToDefaults() {
                         >
                             <span class="grid gap-0.5">
                                 <span class="text-sm font-medium">
-                                    {{ option.label }}
+                                    {{ t(option.label) }}
                                 </span>
                                 <span class="text-muted-foreground text-sm">
-                                    {{ option.description }}
+                                    {{ t(option.description) }}
                                 </span>
                             </span>
                         </RadioCards>
@@ -539,7 +566,7 @@ function resetToDefaults() {
                     >
                         <template #preview>
                             <img
-                                :src="settings.auth_background ?? ''"
+                                :src="page.props.branding.authBackground ?? ''"
                                 alt=""
                                 class="h-12 w-20 rounded border object-cover"
                             />
@@ -562,10 +589,11 @@ function resetToDefaults() {
                     <input type="hidden" name="section" value="links" />
 
                     <p class="text-muted-foreground text-sm">
-                        Shown at the foot of the menu, for whoever integrates
-                        applications. The protocol reference starts here rather
-                        than being built in, so it can be reworded, moved below
-                        your own runbook, or removed.
+                        {{
+                            t(
+                                'Shown at the foot of the menu, for whoever integrates applications. The protocol reference starts here rather than being built in, so it can be reworded, moved below your own runbook, or removed.',
+                            )
+                        }}
                     </p>
 
                     <div
@@ -693,7 +721,7 @@ function resetToDefaults() {
                         </span>
 
                         <IconButton
-                            label="Edit consent screen"
+                            :label="t('Edit consent screen')"
                             :icon="Pencil"
                             size="icon-sm"
                             class="text-success hover:text-success"
@@ -739,10 +767,15 @@ function resetToDefaults() {
                 >
                     <SheetContent class="w-full gap-0 sm:max-w-md">
                         <SheetHeader class="border-b pr-12">
-                            <SheetTitle>Edit consent screen</SheetTitle>
+                            <SheetTitle>{{
+                                t('Edit consent screen')
+                            }}</SheetTitle>
                             <SheetDescription>
-                                The preview follows what you type. Nothing
-                                changes for users until you save.
+                                {{
+                                    t(
+                                        'The preview follows what you type. Nothing changes for users until you save.',
+                                    )
+                                }}
                             </SheetDescription>
                         </SheetHeader>
 
@@ -768,9 +801,13 @@ function resetToDefaults() {
                                     >
                                         <Input
                                             id="consent_heading"
-                                            v-model="consentDraft.heading"
-                                            name="consent_heading"
+                                            v-model="consentHeading"
                                             maxlength="120"
+                                        />
+                                        <input
+                                            type="hidden"
+                                            name="consent_heading"
+                                            :value="consentDraft.heading"
                                         />
                                     </SettingsField>
 
@@ -792,13 +829,16 @@ function resetToDefaults() {
                                     <div class="grid gap-3">
                                         <div class="grid gap-1">
                                             <p class="text-sm font-medium">
-                                                What each scope says
+                                                {{ t('What each scope says') }}
                                             </p>
                                             <p
                                                 class="text-muted-foreground text-sm"
                                             >
-                                                Leave a scope blank to keep its
-                                                standard wording.
+                                                {{
+                                                    t(
+                                                        'Leave a scope blank to keep its standard wording.',
+                                                    )
+                                                }}
                                             </p>
                                         </div>
 
@@ -807,7 +847,11 @@ function resetToDefaults() {
                                                 .scopes"
                                             :id="`consent_scope_${scope.id}`"
                                             :key="scope.id"
-                                            :label="scope.id"
+                                            :label="
+                                                scopeLabels[scope.id]
+                                                    ? t(scopeLabels[scope.id])
+                                                    : scope.id
+                                            "
                                             :error="
                                                 errors[
                                                     `consent_scope_descriptions.${scope.id}`
@@ -822,7 +866,9 @@ function resetToDefaults() {
                                                     ]
                                                 "
                                                 :name="`consent_scope_descriptions[${scope.id}]`"
-                                                :placeholder="scope.description"
+                                                :placeholder="
+                                                    t(scope.description)
+                                                "
                                                 maxlength="160"
                                             />
                                         </SettingsField>
@@ -888,7 +934,7 @@ function resetToDefaults() {
                             <SheetFooter class="border-t">
                                 <Button type="submit" :disabled="processing">
                                     <Spinner v-if="processing" />
-                                    Save consent
+                                    {{ t('Save consent') }}
                                 </Button>
                             </SheetFooter>
                         </Form>

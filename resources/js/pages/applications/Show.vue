@@ -16,6 +16,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { useTranslations } from '@/composables/useTranslations';
 import { index } from '@/routes/applications';
 import { update as updateSecret } from '@/routes/applications/secret';
 import { update as updateStatus } from '@/routes/applications/status';
@@ -36,6 +37,7 @@ defineOptions({
  * source. See HandleInertiaRequests.
  */
 const discoveryUrl = computed(() => usePage().props.sso.discoveryUrl);
+const { t } = useTranslations();
 
 const { application } = defineProps<{
     application: ApplicationDetail;
@@ -102,7 +104,7 @@ function revokeAllTokens() {
                 <ReadOnlyField label="Issuer" :value="issuer" />
 
                 <ReadOnlyField
-                    label="Discovery document"
+                    :label="t('Discovery document')"
                     :value="discoveryUrl"
                 />
 

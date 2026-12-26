@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Search } from '@lucide/vue';
-import { Input } from '@/components/ui/input';
+import { Search } from "@lucide/vue";
+import { Input } from "@/components/ui/input";
 
 const search = defineModel<string>({ required: true });
 

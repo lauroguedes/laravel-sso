@@ -20,6 +20,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { useListingFilters } from '@/composables/useListingFilters';
+import { useTranslations } from '@/composables/useTranslations';
 import type { ListingFilters } from '@/composables/useListingFilters';
 import { formatDateTime, formatTimestamp } from '@/lib/datetime';
 import { destroy as revokeSession, index } from '@/routes/sessions';
@@ -46,6 +47,7 @@ const { sessionFilters, tokenFilters, tokenApplications } = defineProps<{
     tokenApplications: { value: string; label: string }[];
     canManage: boolean;
 }>();
+const { t } = useTranslations();
 
 /*
  * Two listings share this page, so each keeps its parameters under its own
@@ -184,7 +186,7 @@ const tokenColumns: DataTableColumn[] = [
                                     {{ row.user.name }}
                                 </span>
                                 <Badge v-if="row.current" variant="secondary">
-                                    This session
+                                    {{ t('This session') }}
                                 </Badge>
                             </div>
                             <div class="text-muted-foreground text-sm">
@@ -246,8 +248,11 @@ const tokenColumns: DataTableColumn[] = [
                 <CardHeader>
                     <CardTitle>Issued tokens</CardTitle>
                     <CardDescription>
-                        Access tokens applications hold on a user's behalf.
-                        Revoking one stops that application acting as them.
+                        {{
+                            t(
+                                "Access tokens applications hold on a user's behalf. Revoking one stops that application acting as them.",
+                            )
+                        }}
                     </CardDescription>
                 </CardHeader>
 

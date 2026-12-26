@@ -17,6 +17,22 @@ use Inertia\Inertia;
 Route::get('/', fn () => redirect()->route(auth()->check() ? 'dashboard' : 'login'))
     ->name('home');
 
+Route::get('locale/{locale}', function (Request $request, string $locale) {
+    if (! in_array($locale, ['en', 'de'], true)) {
+        abort(404);
+    }
+
+    $redirect = $request->headers->get('referer');
+
+    if (! is_string($redirect) || str_starts_with($redirect, url('/')) === false) {
+        $redirect = route('home');
+    }
+
+    return redirect($redirect)->cookie(
+        cookie('locale', $locale, 60 * 24 * 365, '/', null, true, true, false, 'lax')
+    );
+})->name('locale.switch');
+
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
 });

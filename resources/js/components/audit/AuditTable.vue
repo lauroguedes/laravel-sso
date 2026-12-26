@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import DataTable from '@/components/DataTable.vue';
 import { Badge } from '@/components/ui/badge';
+import { useTranslations } from '@/composables/useTranslations';
 import { formatDateTime } from '@/lib/datetime';
 import type {
     AuditEntry,
@@ -26,6 +27,7 @@ const { showApplication = false, sort = null } = defineProps<{
 }>();
 
 defineEmits<{ 'update:sort': [DataTableSort] }>();
+const { t } = useTranslations();
 
 const columns = computed<DataTableColumn[]>(() => [
     { id: 'event', header: 'Event', sortable: true, alwaysVisible: true },
@@ -51,13 +53,21 @@ const columns = computed<DataTableColumn[]>(() => [
 
         <template #cell-event="{ row }">
             <div class="flex items-center gap-2">
-                <span class="font-medium">{{ row.label }}</span>
+                <span class="font-medium">{{ t(row.label) }}</span>
                 <Badge
                     :variant="
                         row.stream === 'security' ? 'destructive' : 'secondary'
                     "
                 >
-                    {{ row.stream }}
+                    {{
+                        t(
+                            row.stream === 'security'
+                                ? 'Security'
+                                : row.stream === 'administration'
+                                  ? 'Administration'
+                                  : row.stream,
+                        )
+                    }}
                 </Badge>
             </div>
             <code class="text-muted-foreground text-xs">{{ row.event }}</code>

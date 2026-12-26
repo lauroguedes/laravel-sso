@@ -6,6 +6,7 @@ import TwoFactorRecoveryCodes from '@/components/TwoFactorRecoveryCodes.vue';
 import TwoFactorSetupModal from '@/components/TwoFactorSetupModal.vue';
 import { Button } from '@/components/ui/button';
 import { useTwoFactorAuth } from '@/composables/useTwoFactorAuth';
+import { useTranslations } from '@/composables/useTranslations';
 import { disable, enable } from '@/routes/two-factor';
 
 export type Props = {
@@ -21,6 +22,7 @@ withDefaults(defineProps<Props>(), {
 });
 
 const { hasSetupData, clearTwoFactorAuthData } = useTwoFactorAuth();
+const { t } = useTranslations();
 const showSetupModal = ref<boolean>(false);
 
 onUnmounted(() => clearTwoFactorAuthData());
@@ -57,9 +59,11 @@ onUnmounted(() => clearTwoFactorAuthData());
 
         <div v-else class="flex flex-col items-start justify-start space-y-4">
             <p class="text-muted-foreground text-sm">
-                You will be prompted for a secure, random pin during login,
-                which you can retrieve from the TOTP-supported application on
-                your phone.
+                {{
+                    t(
+                        'You will be prompted for a secure, random pin during login, which you can retrieve from the TOTP-supported application on your phone.',
+                    )
+                }}
             </p>
 
             <div class="relative inline">

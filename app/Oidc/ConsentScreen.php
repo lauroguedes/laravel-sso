@@ -79,9 +79,14 @@ class ConsentScreen
     {
         $named = fn (mixed $text): ?string => is_string($text) ? str_replace('{application}', $client->name, $text) : null;
         $description = $client->getAttribute('description');
+        $heading = $this->settings->get('consent_heading');
+
+        if ($heading === 'Continue to {application}') {
+            $heading = __($heading);
+        }
 
         return [
-            'heading' => (string) $named($this->settings->get('consent_heading')),
+            'heading' => (string) $named($heading),
             'message' => $named($this->settings->get('consent_message'))
                 ?? (is_string($description) && $description !== '' ? $description : self::DEFAULT_MESSAGE),
             'switchAccountUrl' => $this->settings->get('consent_show_account') === true

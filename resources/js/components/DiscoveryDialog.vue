@@ -11,6 +11,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { useTranslations } from '@/composables/useTranslations';
 import { Spinner } from '@/components/ui/spinner';
 
 /**
@@ -28,6 +29,7 @@ import { Spinner } from '@/components/ui/spinner';
  * trigger rendered inside that menu, and the dialog with it.
  */
 const { url, open } = defineProps<{ url: string; open: boolean }>();
+const { t } = useTranslations();
 
 const emit = defineEmits<{ 'update:open': [boolean] }>();
 
@@ -105,7 +107,9 @@ async function load() {
         });
 
         if (!response.ok) {
-            throw new Error(`The server answered ${response.status}.`);
+            throw new Error(
+                t('The server answered :status.', { status: response.status }),
+            );
         }
 
         raw.value = JSON.stringify(await response.json(), null, 2);
@@ -137,21 +141,24 @@ watch(
     <Dialog :open="open" @update:open="emit('update:open', $event)">
         <DialogContent class="max-h-[80vh] gap-4 sm:max-w-3xl">
             <DialogHeader>
-                <DialogTitle>Discovery document</DialogTitle>
+                <DialogTitle>{{ t('Discovery document') }}</DialogTitle>
                 <DialogDescription>
-                    What this server tells relying parties about itself. Point a
-                    client library at the issuer and it reads this.
+                    {{
+                        t(
+                            'What this server tells relying parties about itself. Point a client library at the issuer and it reads this.',
+                        )
+                    }}
                 </DialogDescription>
             </DialogHeader>
 
             <ReadOnlyField
-                label="Discovery URL"
+                :label="t('Discovery URL')"
                 label-hidden
                 :value="url"
-                copy-label="Copy discovery URL"
+                :copy-label="t('Copy discovery URL')"
             >
                 <InputGroupIconButton
-                    label="Open the raw document"
+                    :label="t('Open the raw document')"
                     :icon="ExternalLink"
                     @click="openRaw"
                 />
@@ -162,7 +169,7 @@ watch(
                 class="text-muted-foreground flex items-center gap-2 py-8 text-sm"
             >
                 <Spinner />
-                Reading the discovery document…
+                {{ t('Reading the discovery document…') }}
             </div>
 
             <p v-else-if="failure" class="text-destructive py-8 text-sm">

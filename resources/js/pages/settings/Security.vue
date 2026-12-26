@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useTabInUrl } from '@/composables/useTabInUrl';
+import { useTranslations } from '@/composables/useTranslations';
 import { edit } from '@/routes/security';
 import type { Props as ManagePasskeysProps } from '@/components/ManagePasskeys.vue';
 import ManagePasskeys from '@/components/ManagePasskeys.vue';
@@ -23,6 +24,7 @@ type Props = {
     ManageTwoFactorProps;
 
 const props = defineProps<Props>();
+const { t } = useTranslations();
 
 /*
  * Changing a password is a redirect, so the tab has to survive it. The server
@@ -60,7 +62,7 @@ defineOptions({
             <TabsList>
                 <TabsTrigger value="password">Password</TabsTrigger>
                 <TabsTrigger v-if="canManageTwoFactor" value="two-factor">
-                    Two-factor
+                    {{ t('Two-factor') }}
                 </TabsTrigger>
                 <TabsTrigger v-if="canManagePasskeys" value="passkeys">
                     Passkeys
@@ -69,8 +71,11 @@ defineOptions({
 
             <TabsContent value="password" class="space-y-6">
                 <p class="text-muted-foreground text-sm">
-                    Use a long, random password, and change it if you have any
-                    reason to think somebody else knows it.
+                    {{
+                        t(
+                            'Use a long, random password, and change it if you have any reason to think somebody else knows it.',
+                        )
+                    }}
                 </p>
 
                 <Form
@@ -137,8 +142,11 @@ defineOptions({
 
             <TabsContent value="two-factor" class="space-y-6">
                 <p class="text-muted-foreground text-sm">
-                    A code from an app on your phone, asked for after your
-                    password.
+                    {{
+                        t(
+                            'A code from an app on your phone, asked for after your password.',
+                        )
+                    }}
                 </p>
 
                 <ManageTwoFactor
@@ -150,8 +158,11 @@ defineOptions({
 
             <TabsContent value="passkeys" class="space-y-6">
                 <p class="text-muted-foreground text-sm">
-                    Sign in with your device instead of a password. A passkey
-                    cannot be phished or reused anywhere else.
+                    {{
+                        t(
+                            'Sign in with your device instead of a password. A passkey cannot be phished or reused anywhere else.',
+                        )
+                    }}
                 </p>
 
                 <ManagePasskeys

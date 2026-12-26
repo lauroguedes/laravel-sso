@@ -177,6 +177,25 @@ describe('as worded on the Consent tab', function () {
                 ->where('consent.termsUrl', null));
     });
 
+    test('the default heading is translated before naming the application', function () {
+        authorizationRequest($this->user, $this->application, ['lang' => 'de'])
+            ->assertInertia(fn ($page) => $page
+                ->where('consent.heading', 'Weiter zu Reporting')
+                ->where('consent.message', 'Company reporting'));
+    });
+
+    test('custom wording stays unchanged in another language', function () {
+        app(Settings::class)->put([
+            'consent_heading' => 'Signed in',
+            'consent_message' => '{application} is run by IT.',
+        ]);
+
+        authorizationRequest($this->user, $this->application, ['lang' => 'de'])
+            ->assertInertia(fn ($page) => $page
+                ->where('consent.heading', 'Signed in')
+                ->where('consent.message', 'Reporting is run by IT.'));
+    });
+
     test('an application with no description gets a general message', function () {
         $this->application->forceFill(['description' => null])->save();
 

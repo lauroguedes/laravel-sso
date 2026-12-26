@@ -10,6 +10,19 @@ test('login screen can be rendered', function () {
     $response->assertOk();
 });
 
+test('language selection updates the login page and preference', function (string $previous, string $locale, string $label) {
+    $this->withCookie('locale', $previous)
+        ->get(route('login', ['lang' => $locale]))
+        ->assertOk()
+        ->assertCookie('locale', $locale)
+        ->assertInertia(fn ($page) => $page
+            ->where('locale', $locale)
+            ->where('translations.Dashboard', $label));
+})->with([
+    ['en', 'de', 'Übersicht'],
+    ['de', 'en', 'Dashboard'],
+]);
+
 test('users can authenticate using the login screen', function () {
     $user = User::factory()->create();
 

@@ -119,6 +119,26 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
+     * @return array<string, string>
+     */
+    private function translations(string $locale): array
+    {
+        $path = lang_path($locale.'.json');
+
+        if (! is_file($path)) {
+            $path = lang_path('en.json');
+        }
+
+        if (! is_file($path)) {
+            return [];
+        }
+
+        $translations = json_decode((string) file_get_contents($path), true);
+
+        return is_array($translations) ? $translations : [];
+    }
+
+    /**
      * Define the props that are shared by default.
      *
      * @see https://inertiajs.com/shared-data
@@ -129,6 +149,8 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
+            'locale' => app()->getLocale(),
+            'translations' => $this->translations(app()->getLocale()),
             'branding' => $this->branding(),
             'auth' => [
                 'user' => $request->user(),

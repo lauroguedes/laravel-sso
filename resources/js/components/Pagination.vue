@@ -15,6 +15,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { useTranslations } from '@/composables/useTranslations';
 import type { Paginator } from '@/types/administration';
 
 /**
@@ -37,6 +38,7 @@ const emit = defineEmits<{
     'update:page': [number];
     'update:perPage': [number];
 }>();
+const { t } = useTranslations();
 
 /** Matches InterfaceOptions::PAGE_SIZES, which validates the request. */
 const options = [15, 25, 50, 100];
@@ -49,8 +51,13 @@ const options = [15, 25, 50, 100];
     >
         <div class="text-muted-foreground flex items-center gap-3 text-sm">
             <span>
-                Showing {{ paginator.from ?? 0 }}–{{ paginator.to ?? 0 }} of
-                {{ paginator.total }}
+                {{
+                    t('Showing :first–:last of :count', {
+                        first: paginator.from ?? 0,
+                        last: paginator.to ?? 0,
+                        count: paginator.total,
+                    })
+                }}
             </span>
 
             <Select

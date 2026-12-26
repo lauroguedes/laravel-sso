@@ -18,6 +18,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { useTranslations } from '@/composables/useTranslations';
 import { index } from '@/routes/applications';
 import {
     destroy as destroyPermission,
@@ -49,6 +50,7 @@ const { application, roles, permissions } = defineProps<{
     permissions: ApplicationPermissionSummary[];
     canManage: boolean;
 }>();
+const { t } = useTranslations();
 
 const permissionOptions = computed(() =>
     permissions.map((permission) => ({
@@ -83,7 +85,11 @@ function removePermission(permission: ApplicationPermissionSummary) {
             <CardHeader>
                 <CardTitle>Permissions</CardTitle>
                 <CardDescription>
-                    The capabilities this application recognises, such as
+                    {{
+                        t(
+                            'The capabilities this application recognises, such as',
+                        )
+                    }}
                     <code class="font-mono">reports.view</code>.
                 </CardDescription>
             </CardHeader>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useTranslations } from '@/composables/useTranslations';
 import { formatDateTime } from '@/lib/datetime';
 import type { AuditEntry } from '@/types/administration';
 
@@ -12,6 +13,7 @@ defineProps<{
     causerFallback: string;
     showAddress?: boolean;
 }>();
+const { t } = useTranslations();
 </script>
 
 <template>
@@ -28,7 +30,7 @@ defineProps<{
                     class="flex items-baseline justify-between gap-3 py-2 text-sm first:pt-0"
                 >
                     <div class="min-w-0">
-                        <div>{{ entry.label }}</div>
+                        <div>{{ t(entry.label) }}</div>
                         <div class="text-muted-foreground truncate">
                             {{ entry.causer?.name ?? causerFallback }}
                             <template v-if="showAddress && entry.ip_address">

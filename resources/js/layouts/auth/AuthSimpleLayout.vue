@@ -2,6 +2,7 @@
 import { Link } from '@inertiajs/vue3';
 import AppCredit from '@/components/AppCredit.vue';
 import BrandMark from '@/components/BrandMark.vue';
+import LanguageToggle from '@/components/LanguageToggle.vue';
 import { home } from '@/routes';
 
 defineProps<{
@@ -14,6 +15,9 @@ defineProps<{
     <div
         class="bg-background flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10"
     >
+        <div class="fixed top-4 right-4">
+            <LanguageToggle />
+        </div>
         <div class="w-full max-w-sm">
             <div class="flex flex-col gap-8">
                 <div class="flex flex-col items-center gap-4">

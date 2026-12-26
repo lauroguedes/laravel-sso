@@ -1,0 +1,36 @@
+<?php
+
+return [
+    'accepted' => ':Attribute muss akzeptiert werden.',
+    'active_url' => ':Attribute ist keine gültige Internet-Adresse.',
+    'after' => ':Attribute muss ein Datum nach :date sein.',
+    'after_or_equal' => ':Attribute muss ein Datum nach oder gleich :date sein.',
+    'alpha' => ':Attribute darf nur aus Buchstaben bestehen.',
+    'alpha_dash' => ':Attribute darf nur aus Buchstaben, Zahlen, Bindestrichen und Unterstrichen bestehen.',
+    'alpha_num' => ':Attribute darf nur aus Buchstaben und Zahlen bestehen.',
+    'array' => ':Attribute muss ein Array sein.',
+    'before' => ':Attribute muss ein Datum vor :date sein.',
+    'before_or_equal' => ':Attribute muss ein Datum vor oder gleich :date sein.',
+    'confirmed' => ':Attribute stimmt nicht mit der Bestätigung überein.',
+    'current_password' => 'Das Passwort ist falsch.',
+    'date' => ':Attribute muss ein gültiges Datum sein.',
+    'email' => ':Attribute muss eine gültige E-Mail-Adresse sein.',
+    'integer' => ':Attribute muss eine ganze Zahl sein.',
+    'max' => [
+        'string' => ':Attribute darf nicht mehr als :max Zeichen haben.',
+        'array' => ':Attribute darf nicht mehr als :max Elemente haben.',
+        'file' => ':Attribute darf nicht größer als :max Kilobytes sein.',
+        'numeric' => ':Attribute darf nicht größer als :max sein.',
+    ],
+    'min' => [
+        'string' => ':Attribute muss mindestens :min Zeichen lang sein.',
+        'array' => ':Attribute muss mindestens :min Elemente haben.',
+        'file' => ':Attribute muss mindestens :min Kilobytes groß sein.',
+        'numeric' => ':Attribute muss mindestens :min sein.',
+    ],
+    'numeric' => ':Attribute muss eine Zahl sein.',
+    'required' => ':Attribute muss ausgefüllt werden.',
+    'same' => ':Attribute und :other müssen übereinstimmen.',
+    'string' => ':Attribute muss ein String sein.',
+    'unique' => ':Attribute ist bereits vergeben.',
+];

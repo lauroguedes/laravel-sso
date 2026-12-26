@@ -2,6 +2,7 @@
 import { Link } from '@inertiajs/vue3';
 import AppCredit from '@/components/AppCredit.vue';
 import BrandMark from '@/components/BrandMark.vue';
+import LanguageToggle from '@/components/LanguageToggle.vue';
 import {
     Card,
     CardContent,
@@ -21,6 +22,9 @@ defineProps<{
     <div
         class="bg-muted flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10"
     >
+        <div class="fixed top-4 right-4">
+            <LanguageToggle />
+        </div>
         <div class="flex w-full max-w-md flex-col gap-6">
             <Link
                 :href="home()"

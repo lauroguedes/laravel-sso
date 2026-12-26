@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { CircleQuestionMark, Lock } from '@lucide/vue';
-import InputError from '@/components/InputError.vue';
-import { Label } from '@/components/ui/label';
+import { CircleQuestionMark, Lock } from "@lucide/vue";
+import InputError from "@/components/InputError.vue";
+import { Label } from "@/components/ui/label";
 import {
     Tooltip,
     TooltipContent,
     TooltipProvider,
     TooltipTrigger,
-} from '@/components/ui/tooltip';
+} from "@/components/ui/tooltip";
 
 /**
  * One labelled setting, with its explanation and its error underneath.
@@ -25,12 +25,12 @@ import {
  * hidden, and shown as fixed: the value is in force either way, and an
  * administrator looking for it deserves to find out why they cannot change it.
  */
-const { explain = 'inline' } = defineProps<{
+const { explain = "inline" } = defineProps<{
     id?: string;
     label: string;
     description?: string;
     /** Where the description goes: under the field, or behind a mark. */
-    explain?: 'inline' | 'tooltip';
+    explain?: "inline" | "tooltip";
     error?: string;
     pinned?: boolean;
 }>();
@@ -75,7 +75,7 @@ const { explain = 'inline' } = defineProps<{
 
         <p
             v-if="description && explain === 'inline'"
-            class="text-muted-foreground text-sm"
+            class="text-muted-foreground text-sm text-balance"
         >
             {{ description }}
         </p>

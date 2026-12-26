@@ -5,6 +5,7 @@ import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useTranslations } from '@/composables/useTranslations';
 
 const emit = defineEmits<{
     success: [];
@@ -34,6 +35,7 @@ const getDefaultPasskeyName = () => {
 
 const name = ref(getDefaultPasskeyName());
 const showForm = ref(false);
+const { t } = useTranslations();
 
 const { register, isLoading, error, isSupported } = usePasskeyRegister({
     onSuccess: () => {
@@ -65,7 +67,7 @@ const handleCancel = () => {
     </div>
 
     <Button v-else-if="!showForm" variant="outline" @click="showForm = true">
-        Add passkey
+        {{ t('Add passkey') }}
     </Button>
 
     <form
@@ -84,7 +86,7 @@ const handleCancel = () => {
                 autofocus
             />
             <p class="text-muted-foreground text-xs">
-                A name helps you identify this passkey later.
+                {{ t('A name helps you identify this passkey later.') }}
             </p>
         </div>
 
