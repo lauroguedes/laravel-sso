@@ -46,6 +46,16 @@ test('the consent screen describes each scope rather than naming it', function (
     ));
 });
 
+test('default scope descriptions are translated for the selected locale', function () {
+    authorizationRequest($this->user, $this->application, [
+        'scope' => 'openid email',
+        'lang' => 'de',
+    ])->assertInertia(fn ($page) => $page->where(
+        'scopes',
+        fn ($scopes) => collect($scopes)->firstWhere('id', 'email')['description'] === 'Auf Ihre E-Mail-Adresse zugreifen',
+    ));
+});
+
 test('approving issues an authorization code', function () {
     [$verifier, $challenge] = pkcePair();
 
@@ -188,12 +198,20 @@ describe('as worded on the Consent tab', function () {
         app(Settings::class)->put([
             'consent_heading' => 'Signed in',
             'consent_message' => '{application} is run by IT.',
+            'consent_scope_descriptions' => ['email' => 'Signed in'],
         ]);
 
-        authorizationRequest($this->user, $this->application, ['lang' => 'de'])
+        $this->user->forceFill(['name' => 'Rose'])->save();
+
+        authorizationRequest($this->user, $this->application, [
+            'scope' => 'openid email',
+            'lang' => 'de',
+        ])
             ->assertInertia(fn ($page) => $page
                 ->where('consent.heading', 'Signed in')
-                ->where('consent.message', 'Reporting is run by IT.'));
+                ->where('consent.message', 'Reporting is run by IT.')
+                ->where('scopes', fn ($scopes) => collect($scopes)->firstWhere('id', 'email')['description'] === 'Signed in')
+                ->where('auth.user.name', 'Rose'));
     });
 
     test('an application with no description gets a general message', function () {

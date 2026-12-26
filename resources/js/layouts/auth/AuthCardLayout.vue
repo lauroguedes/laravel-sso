@@ -12,9 +12,10 @@ import {
 } from '@/components/ui/card';
 import { home } from '@/routes';
 
-defineProps<{
+const { preserveContent = false } = defineProps<{
     title?: string;
     description?: string;
+    preserveContent?: boolean;
 }>();
 </script>
 
@@ -36,8 +37,14 @@ defineProps<{
             <div class="flex flex-col gap-6">
                 <Card class="rounded-xl">
                     <CardHeader class="px-10 pt-8 pb-0 text-center">
-                        <CardTitle class="text-xl">{{ title }}</CardTitle>
-                        <CardDescription>
+                        <CardTitle
+                            class="text-xl"
+                            :translate="preserveContent ? 'no' : undefined"
+                            >{{ title }}</CardTitle
+                        >
+                        <CardDescription
+                            :translate="preserveContent ? 'no' : undefined"
+                        >
                             {{ description }}
                         </CardDescription>
                     </CardHeader>

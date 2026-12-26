@@ -53,7 +53,7 @@ const { t } = useTranslations();
                         class="bg-muted-foreground mt-1.5 size-1.5 shrink-0 rounded-full"
                         aria-hidden="true"
                     />
-                    <span>{{ t(scope.description) }}</span>
+                    <span translate="no">{{ scope.description }}</span>
                 </li>
             </ul>
         </div>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { router, usePage } from '@inertiajs/vue3';
 import { Languages } from '@lucide/vue';
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import IconButton from '@/components/IconButton.vue';
 import {
     DropdownMenu,
@@ -15,6 +15,8 @@ import { setTranslationLocale } from '@/lib/i18n';
 const page = usePage();
 const locale = computed(() => page.props.locale);
 
+watch(locale, setTranslationLocale, { immediate: true });
+
 function switchLocale(nextLocale: 'en' | 'de') {
     if (nextLocale === locale.value) {
         return;
@@ -27,7 +29,6 @@ function switchLocale(nextLocale: 'en' | 'de') {
         preserveScroll: true,
         preserveState: true,
         replace: true,
-        onSuccess: () => setTranslationLocale(page.props.locale),
     });
 }
 </script>

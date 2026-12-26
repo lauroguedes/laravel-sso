@@ -12,6 +12,8 @@ let server;
 let Pagination;
 let RedirectUriFields;
 let PasskeyItem;
+let AuthLayout;
+let i18n;
 
 before(async () => {
     server = await createServer({
@@ -33,6 +35,10 @@ before(async () => {
     PasskeyItem = (
         await server.ssrLoadModule('/resources/js/components/PasskeyItem.vue')
     ).default;
+    AuthLayout = (
+        await server.ssrLoadModule('/resources/js/layouts/AuthLayout.vue')
+    ).default;
+    i18n = await server.ssrLoadModule('/resources/js/lib/i18n.ts');
 });
 
 after(async () => {
@@ -47,6 +53,12 @@ async function render(component, props, locale) {
                 ...props,
                 locale,
                 translations: locale === 'de' ? translations : {},
+                branding: {
+                    authLayout: 'simple',
+                    name: 'Example',
+                    logo: null,
+                    authBackground: null,
+                },
             },
             url: '/',
             version: null,
@@ -114,4 +126,113 @@ void test('passkey relative-time labels translate without changing the time', as
 
     assert.match(html, /Hinzugefügt vor 1 Tag/);
     assert.match(html, /Zuletzt verwendet: vor 0 Sekunden/);
+});
+
+void test('custom consent copy is marked as non-translatable', async () => {
+    const html = await render(
+        AuthLayout,
+        {
+            title: 'Signed in',
+            description: 'Rose',
+            preserveContent: true,
+        },
+        'de',
+    );
+
+    assert.match(html, /translate="no">Signed in/);
+    assert.match(html, /translate="no">[\s\n]*Rose/);
+});
+
+void test('DOM translation skips user content marked translate=no', () => {
+    class TestNode {
+        static TEXT_NODE = 3;
+
+        constructor(nodeType) {
+            this.nodeType = nodeType;
+            this.childNodes = [];
+            this.parentElement = null;
+            this.textContent = '';
+        }
+
+        append(child) {
+            child.parentElement = this;
+            this.childNodes.push(child);
+        }
+    }
+
+    class TestElement extends TestNode {
+        constructor(translate) {
+            super(1);
+            this.attributes = new Map(
+                translate === undefined ? [] : [['translate', translate]],
+            );
+        }
+
+        getAttribute(name) {
+            return this.attributes.get(name) ?? null;
+        }
+
+        setAttribute(name, value) {
+            this.attributes.set(name, value);
+        }
+
+        closest(selector) {
+            assert.equal(selector, '[translate="no"]');
+
+            for (
+                let element = this;
+                element instanceof TestElement;
+                element = element.parentElement
+            ) {
+                if (element.getAttribute('translate') === 'no') {
+                    return element;
+                }
+            }
+
+            return null;
+        }
+    }
+
+    const names = ['Node', 'Element', 'MutationObserver', 'document'];
+    const globals = new Map(
+        names.map((name) => [
+            name,
+            Object.getOwnPropertyDescriptor(globalThis, name),
+        ]),
+    );
+    const body = new TestElement();
+    const preserved = new TestElement('no');
+    const preservedText = new TestNode(3);
+    preservedText.textContent = 'Rose';
+    preserved.append(preservedText);
+    body.append(preserved);
+    const regular = new TestElement();
+    const regularText = new TestNode(3);
+    regularText.textContent = 'Rose';
+    regular.append(regularText);
+    body.append(regular);
+
+    globalThis.Node = TestNode;
+    globalThis.Element = TestElement;
+    globalThis.MutationObserver = class {
+        observe() {}
+    };
+    globalThis.document = {
+        body,
+        documentElement: { lang: 'de' },
+    };
+
+    try {
+        i18n.initializeTranslations();
+        assert.equal(preservedText.textContent, 'Rose');
+        assert.equal(regularText.textContent, 'Rosa');
+    } finally {
+        for (const [name, descriptor] of globals) {
+            if (descriptor) {
+                Object.defineProperty(globalThis, name, descriptor);
+            } else {
+                delete globalThis[name];
+            }
+        }
+    }
 });

@@ -5,9 +5,10 @@ import BrandMark from '@/components/BrandMark.vue';
 import LanguageToggle from '@/components/LanguageToggle.vue';
 import { home } from '@/routes';
 
-defineProps<{
+const { preserveContent = false } = defineProps<{
     title?: string;
     description?: string;
+    preserveContent?: boolean;
 }>();
 </script>
 
@@ -26,11 +27,23 @@ defineProps<{
                         class="flex flex-col items-center gap-2 font-medium"
                     >
                         <BrandMark size="lg" class="mb-1" />
-                        <span class="sr-only">{{ title }}</span>
+                        <span
+                            class="sr-only"
+                            :translate="preserveContent ? 'no' : undefined"
+                            >{{ title }}</span
+                        >
                     </Link>
                     <div class="space-y-2 text-center">
-                        <h1 class="text-xl font-medium">{{ title }}</h1>
-                        <p class="text-muted-foreground text-center text-sm">
+                        <h1
+                            class="text-xl font-medium"
+                            :translate="preserveContent ? 'no' : undefined"
+                        >
+                            {{ title }}
+                        </h1>
+                        <p
+                            class="text-muted-foreground text-center text-sm"
+                            :translate="preserveContent ? 'no' : undefined"
+                        >
                             {{ description }}
                         </p>
                     </div>

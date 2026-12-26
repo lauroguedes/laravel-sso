@@ -23,6 +23,26 @@ test('language selection updates the login page and preference', function (strin
     ['de', 'en', 'Dashboard'],
 ]);
 
+test('language switch keeps the requested locale when no preference cookie exists', function () {
+    $this->withHeaders([
+        'Accept-Language' => 'en',
+        'Referer' => route('login'),
+    ])
+        ->get(route('locale.switch', ['locale' => 'de']))
+        ->assertRedirect(route('login'))
+        ->assertCookie('locale', 'de');
+});
+
+test('language switch rejects a referrer with a matching host prefix', function () {
+    $parts = parse_url(route('home'));
+    $attackerHost = $parts['host'].'.attacker.test';
+    $referer = $parts['scheme'].'://'.$attackerHost.'/login';
+
+    $this->withHeader('Referer', $referer)
+        ->get(route('locale.switch', ['locale' => 'de']))
+        ->assertRedirect(route('home'));
+});
+
 test('users can authenticate using the login screen', function () {
     $user = User::factory()->create();
 

@@ -15,7 +15,9 @@ class SetLocale
         $locale = $request->query('lang');
 
         if (! is_string($locale)) {
-            $locale = $request->cookie('locale');
+            $locale = $request->routeIs('locale.switch')
+                ? $request->route('locale')
+                : $request->cookie('locale');
         }
 
         if (! is_string($locale) || ! in_array($locale, self::SUPPORTED_LOCALES, true)) {

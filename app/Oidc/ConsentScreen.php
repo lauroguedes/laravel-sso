@@ -61,10 +61,16 @@ class ConsentScreen
         $wording = (array) $this->settings->get('consent_scope_descriptions');
         $standard = array_column($this->scopes->all(), 'description', 'id');
 
-        return array_values(array_map(fn (Scope $scope): array => [
-            'id' => $scope->id,
-            'description' => $wording[$scope->id] ?? $standard[$scope->id] ?? $scope->description,
-        ], $scopes));
+        return array_values(array_map(function (Scope $scope) use ($wording, $standard): array {
+            $description = $wording[$scope->id] ?? null;
+
+            return [
+                'id' => $scope->id,
+                'description' => is_string($description)
+                    ? $description
+                    : __($standard[$scope->id] ?? $scope->description),
+            ];
+        }, $scopes));
     }
 
     /**

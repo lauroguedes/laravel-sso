@@ -250,10 +250,14 @@ const scopeLabels: Record<string, string> = {
 };
 
 const consentPreview = computed(() => ({
-    scopes: options.consent.scopes.map((scope) => ({
-        id: scope.id,
-        description: consentDraft.scopes[scope.id]?.trim() || scope.description,
-    })),
+    scopes: options.consent.scopes.map((scope) => {
+        const wording = consentDraft.scopes[scope.id]?.trim();
+
+        return {
+            id: scope.id,
+            description: wording || t(scope.description),
+        };
+    }),
     consent: {
         heading: nameApplication(
             consentHeading.value,
@@ -735,10 +739,16 @@ function resetToDefaults() {
                         >
                             <div class="w-full max-w-sm" inert>
                                 <div class="mb-6 space-y-2 text-center">
-                                    <p class="text-xl font-medium">
+                                    <p
+                                        class="text-xl font-medium"
+                                        translate="no"
+                                    >
                                         {{ consentPreview.consent.heading }}
                                     </p>
-                                    <p class="text-muted-foreground text-sm">
+                                    <p
+                                        class="text-muted-foreground text-sm"
+                                        translate="no"
+                                    >
                                         {{ consentPreview.consent.message }}
                                     </p>
                                 </div>

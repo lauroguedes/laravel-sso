@@ -38,6 +38,7 @@ const glyph = computed(() => ({ sm: 'size-5', lg: 'size-6' })[size]);
         v-else-if="branding.logo"
         :src="branding.logo"
         :alt="branding.name"
+        translate="no"
         class="rounded-md object-contain"
         :class="box"
     />

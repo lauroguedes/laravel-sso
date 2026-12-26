@@ -14,8 +14,8 @@ const user = computed(() => page.props.auth.user);
 <template>
     <div class="rounded-lg border p-4 text-sm">
         <p class="text-muted-foreground">Signed in as</p>
-        <p class="font-medium">{{ user.name }}</p>
-        <p class="text-muted-foreground">{{ user.email }}</p>
+        <p class="font-medium" translate="no">{{ user.name }}</p>
+        <p class="text-muted-foreground" translate="no">{{ user.email }}</p>
         <slot />
     </div>
 </template>

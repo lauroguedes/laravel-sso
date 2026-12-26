@@ -51,6 +51,7 @@ function deny() {
 <template>
     <AuthLayout
         :title="consent.heading"
+        preserve-content
         :description="
             consent.message ===
             'This application is asking to use your account.'

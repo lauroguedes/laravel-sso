@@ -23,8 +23,22 @@ Route::get('locale/{locale}', function (Request $request, string $locale) {
     }
 
     $redirect = $request->headers->get('referer');
+    $parts = is_string($redirect) ? parse_url($redirect) : false;
+    $scheme = is_array($parts) && isset($parts['scheme']) ? strtolower($parts['scheme']) : null;
+    $defaultPort = match ($scheme) {
+        'http' => 80,
+        'https' => 443,
+        default => null,
+    };
 
-    if (! is_string($redirect) || str_starts_with($redirect, url('/')) === false) {
+    if (
+        ! is_array($parts)
+        || ! isset($parts['scheme'], $parts['host'])
+        || isset($parts['user'])
+        || $scheme !== $request->getScheme()
+        || strtolower($parts['host']) !== strtolower($request->getHost())
+        || ($parts['port'] ?? $defaultPort) !== $request->getPort()
+    ) {
         $redirect = route('home');
     }
 

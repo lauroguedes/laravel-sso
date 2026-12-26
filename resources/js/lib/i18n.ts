@@ -30,7 +30,11 @@ function translateValue(
 }
 
 function translateText(node: Node): void {
-    if (node.nodeType !== Node.TEXT_NODE || !node.textContent) {
+    if (
+        node.nodeType !== Node.TEXT_NODE ||
+        !node.textContent ||
+        isTranslationExcluded(node)
+    ) {
         return;
     }
 
@@ -43,6 +47,10 @@ function translateText(node: Node): void {
 }
 
 function translateAttributes(element: Element): void {
+    if (isTranslationExcluded(element)) {
+        return;
+    }
+
     let states = attributeStates.get(element);
     if (!states) {
         states = new Map();
@@ -65,6 +73,12 @@ function translateAttributes(element: Element): void {
     }
 }
 
+function isTranslationExcluded(node: Node): boolean {
+    const element = node instanceof Element ? node : node.parentElement;
+
+    return element !== null && element.closest('[translate="no"]') !== null;
+}
+
 function translate(root: Node): void {
     if (root.nodeType === Node.TEXT_NODE) {
         translateText(root);
@@ -72,6 +86,10 @@ function translate(root: Node): void {
     }
 
     if (root instanceof Element) {
+        if (isTranslationExcluded(root)) {
+            return;
+        }
+
         translateAttributes(root);
     }
 
