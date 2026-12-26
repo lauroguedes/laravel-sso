@@ -5,7 +5,10 @@ export function useTranslations() {
     const page = usePage();
     const locale = computed(() => page.props.locale);
 
-    const t = (message: string, replacements: Record<string, string | number> = {}) => {
+    const t = (
+        message: string,
+        replacements: Record<string, string | number> = {},
+    ) => {
         let translated = page.props.translations[message] ?? message;
 
         for (const [key, value] of Object.entries(replacements)) {
