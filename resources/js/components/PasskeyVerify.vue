@@ -57,7 +57,7 @@ const { verify, isLoading, error, isSupported } = usePasskeyVerify({
             </Button>
 
             <div v-if="error" class="text-center">
-                <InputError :message="error" />
+                <InputError :message="t(error)" />
             </div>
         </div>
 

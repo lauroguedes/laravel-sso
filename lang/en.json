@@ -69,5 +69,6 @@
     "Yes": "Yes",
     "No": "No",
     "Unknown": "Unknown",
-    "That page does not exist.": "That page does not exist."
+    "That page does not exist.": "That page does not exist.",
+    "The passkey operation was cancelled.": "The passkey operation was cancelled."
 }

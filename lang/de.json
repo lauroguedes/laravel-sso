@@ -443,6 +443,7 @@
     "Last used :time": "Zuletzt verwendet: :time",
     "Add passkey": "Passkey hinzufügen",
     "A name helps you identify this passkey later.": "Ein Name hilft Ihnen, diesen Passkey später wiederzuerkennen.",
+    "The passkey operation was cancelled.": "Der Passkey-Vorgang wurde abgebrochen.",
     "What each scope says": "Beschreibung der einzelnen Berechtigungsbereiche",
     "Leave a scope blank to keep its standard wording.": "Lassen Sie einen Berechtigungsbereich leer, um seine Standardbeschreibung beizubehalten.",
     "This application is asking to use your account.": "Diese Anwendung möchte Ihr Konto verwenden.",
