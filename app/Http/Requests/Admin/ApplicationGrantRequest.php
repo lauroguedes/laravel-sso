@@ -69,7 +69,7 @@ class ApplicationGrantRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'user_id.unique' => 'That user already has access to this application.',
+            'user_id.unique' => __('That user already has access to this application.'),
         ];
     }
 }

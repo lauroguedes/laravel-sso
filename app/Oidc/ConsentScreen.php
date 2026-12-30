@@ -94,7 +94,7 @@ class ConsentScreen
         return [
             'heading' => (string) $named($heading),
             'message' => $named($this->settings->get('consent_message'))
-                ?? (is_string($description) && $description !== '' ? $description : self::DEFAULT_MESSAGE),
+                ?? (is_string($description) && $description !== '' ? $description : __(self::DEFAULT_MESSAGE)),
             'switchAccountUrl' => $this->settings->get('consent_show_account') === true
                 ? $request->fullUrlWithQuery(['prompt' => 'login'])
                 : null,

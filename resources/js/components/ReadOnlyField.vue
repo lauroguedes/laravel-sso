@@ -23,7 +23,7 @@ import {
  * false rather than leaving it undefined, so without one the copy control
  * would never render.
  */
-const { copyable = true, copyLabel = 'Copy' } = defineProps<{
+const { copyable = true, copyLabel } = defineProps<{
     /** Names the field. Shown above it unless `labelHidden`. */
     label: string;
     value: string;

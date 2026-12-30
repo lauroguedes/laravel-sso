@@ -13,6 +13,9 @@ import {
 import { formatDateTime } from '@/lib/datetime';
 import { dashboard } from '@/routes';
 import { show } from '@/routes/applications';
+import { useTranslations } from '@/composables/useTranslations';
+
+const { t } = useTranslations();
 
 /**
  * What one person can see about their own account.
@@ -24,7 +27,9 @@ import { show } from '@/routes/applications';
  */
 defineOptions({
     layout: {
-        breadcrumbs: [{ title: 'Dashboard', href: dashboard() }],
+        breadcrumbs: [
+            { title: 'Dashboard', translate: true, href: dashboard() },
+        ],
     },
 });
 
@@ -54,12 +59,16 @@ defineProps<{
 </script>
 
 <template>
-    <Head title="Dashboard" />
+    <Head :title="t('Dashboard')" />
 
     <div class="mx-auto w-full max-w-5xl space-y-6 px-4 py-8">
         <Heading
-            :title="`Welcome, ${user.name}`"
-            description="Your account, and what it can reach through this Identity Provider"
+            :title="t('Welcome, :user', { user: user.name })"
+            :description="
+                t(
+                    'Your account, and what it can reach through this Identity Provider',
+                )
+            "
         />
 
         <!--
@@ -68,11 +77,13 @@ defineProps<{
         -->
         <Card v-if="stewardship.length > 0">
             <CardHeader>
-                <CardTitle>Applications you look after</CardTitle>
+                <CardTitle>{{ t('Applications you look after') }}</CardTitle>
                 <CardDescription>
-                    You can configure these, rotate their client secrets, define
-                    the roles their tokens carry, and read their history. An
-                    administrator decides who may sign in to them.
+                    {{
+                        t(
+                            'You can configure these, rotate their client secrets, define the roles their tokens carry, and read their history. An administrator decides who may sign in to them.',
+                        )
+                    }}
                 </CardDescription>
             </CardHeader>
 
@@ -89,8 +100,8 @@ defineProps<{
                         >
                             <StatusIndicator
                                 :active="application.enabled"
-                                active-label="Enabled"
-                                inactive-label="Disabled"
+                                :active-label="t('Enabled')"
+                                :inactive-label="t('Disabled')"
                             />
                             {{ application.name }}
                         </Link>
@@ -109,42 +120,54 @@ defineProps<{
         <div class="grid items-start gap-6 lg:grid-cols-2">
             <Card>
                 <CardHeader>
-                    <CardTitle>Your account</CardTitle>
+                    <CardTitle>{{ t('Your account') }}</CardTitle>
                     <CardDescription>
-                        Change your name, address or password under Settings.
+                        {{
+                            t(
+                                'Change your name, address or password under Settings.',
+                            )
+                        }}
                     </CardDescription>
                 </CardHeader>
 
                 <CardContent class="grid gap-3 text-sm sm:grid-cols-2">
                     <div>
-                        <div class="text-muted-foreground">Email address</div>
+                        <div class="text-muted-foreground">
+                            {{ t('Email address') }}
+                        </div>
                         <div class="flex items-center gap-2">
                             {{ user.email }}
                             <Badge
                                 v-if="!user.email_verified"
                                 variant="outline"
                             >
-                                Unverified
+                                {{ t('Unverified') }}
                             </Badge>
                         </div>
                     </div>
 
                     <div>
-                        <div class="text-muted-foreground">Last sign-in</div>
+                        <div class="text-muted-foreground">
+                            {{ t('Last sign-in') }}
+                        </div>
                         <div>
-                            {{ formatDateTime(user.last_login_at, 'Never') }}
+                            {{ formatDateTime(user.last_login_at, t('Never')) }}
                         </div>
                     </div>
 
                     <div>
                         <div class="text-muted-foreground">
-                            Two-factor authentication
+                            {{ t('Two-factor authentication') }}
                         </div>
-                        <div>{{ user.two_factor_enabled ? 'On' : 'Off' }}</div>
+                        <div>
+                            {{ user.two_factor_enabled ? t('On') : t('Off') }}
+                        </div>
                     </div>
 
                     <div v-if="platformRoles.length > 0">
-                        <div class="text-muted-foreground">Platform roles</div>
+                        <div class="text-muted-foreground">
+                            {{ t('Platform roles') }}
+                        </div>
                         <div class="flex flex-wrap gap-1">
                             <Badge
                                 v-for="role in platformRoles"
@@ -160,11 +183,15 @@ defineProps<{
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Applications you can sign in to</CardTitle>
+                    <CardTitle>{{
+                        t('Applications you can sign in to')
+                    }}</CardTitle>
                     <CardDescription>
-                        Granted by an administrator. The role and permissions
-                        listed are reported to that application when you sign
-                        in; the application decides what they allow.
+                        {{
+                            t(
+                                'Granted by an administrator. The role and permissions listed are reported to that application when you sign in; the application decides what they allow.',
+                            )
+                        }}
                     </CardDescription>
                 </CardHeader>
 
@@ -181,8 +208,8 @@ defineProps<{
                             <div class="flex items-center gap-2">
                                 <StatusIndicator
                                     :active="entry.enabled"
-                                    active-label="Enabled"
-                                    inactive-label="Disabled"
+                                    :active-label="t('Enabled')"
+                                    :inactive-label="t('Disabled')"
                                 />
                                 <span class="font-medium">
                                     {{ entry.application }}
@@ -194,7 +221,7 @@ defineProps<{
                                     v-else
                                     class="text-muted-foreground text-sm"
                                 >
-                                    No role
+                                    {{ t('No role') }}
                                 </span>
                             </div>
 
@@ -222,9 +249,11 @@ defineProps<{
                     </ul>
 
                     <p v-else class="text-muted-foreground text-sm">
-                        You have not been granted access to any application yet.
-                        Applications that do not restrict access will still let
-                        you sign in.
+                        {{
+                            t(
+                                'You have not been granted access to any application yet. Applications that do not restrict access will still let you sign in.',
+                            )
+                        }}
                     </p>
                 </CardContent>
             </Card>

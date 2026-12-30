@@ -5,6 +5,9 @@ import { MoreHorizontal } from "@lucide/vue"
 import { reactiveOmit } from "@vueuse/core"
 import { PaginationEllipsis } from "reka-ui"
 import { cn } from "@/lib/utils"
+import { useTranslations } from "@/composables/useTranslations"
+
+const { t } = useTranslations()
 
 const props = defineProps<PaginationEllipsisProps & { class?: HTMLAttributes["class"] }>()
 
@@ -19,7 +22,7 @@ const delegatedProps = reactiveOmit(props, "class")
   >
     <slot>
       <MoreHorizontal class="size-4" />
-      <span class="sr-only">More pages</span>
+      <span class="sr-only">{{ t('More pages') }}</span>
     </slot>
   </PaginationEllipsis>
 </template>

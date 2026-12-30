@@ -117,7 +117,7 @@ async function load() {
         failure.value =
             error instanceof Error
                 ? error.message
-                : 'The discovery document could not be read.';
+                : t('The discovery document could not be read.');
     } finally {
         loading.value = false;
     }

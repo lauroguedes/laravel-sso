@@ -33,6 +33,19 @@ test('language switch keeps the requested locale when no preference cookie exist
         ->assertCookie('locale', 'de');
 });
 
+test('choosing a history-restored locale updates the preference for later requests', function () {
+    $this->withCookie('locale', 'de')
+        ->get(route('login', ['lang' => 'en']))
+        ->assertOk()
+        ->assertCookie('locale', 'en')
+        ->assertInertia(fn ($page) => $page->where('locale', 'en'));
+
+    $this->withCookie('locale', 'en')
+        ->get(route('login'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->where('locale', 'en'));
+});
+
 test('language switch rejects a referrer with a matching host prefix', function () {
     $parts = parse_url(route('home'));
     $attackerHost = $parts['host'].'.attacker.test';

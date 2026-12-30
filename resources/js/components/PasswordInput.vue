@@ -7,6 +7,9 @@ import {
     InputGroupAddon,
     InputGroupInput,
 } from '@/components/ui/input-group';
+import { useTranslations } from '@/composables/useTranslations';
+
+const { t } = useTranslations();
 
 /**
  * A password field that can be read back.
@@ -29,7 +32,7 @@ defineOptions({ inheritAttrs: false });
 const showPassword = ref(false);
 
 const label = computed(() =>
-    showPassword.value ? 'Hide password' : 'Show password',
+    showPassword.value ? t('Hide password') : t('Show password'),
 );
 </script>
 

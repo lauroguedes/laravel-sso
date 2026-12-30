@@ -82,10 +82,12 @@ class AuditRecord extends Activity
      */
     public function toSummary(): array
     {
+        $event = $this->auditEvent();
+
         return [
             'id' => $this->id,
             'event' => $this->event,
-            'label' => $this->auditEvent()?->label() ?? $this->description,
+            'label' => $event === null ? $this->description : __($event->label()),
             'stream' => $this->log_name,
             'causer' => $this->causerSummary(),
             'application' => $this->application?->name,

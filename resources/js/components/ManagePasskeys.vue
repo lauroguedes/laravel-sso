@@ -5,6 +5,9 @@ import type { Passkey } from '@/types/auth';
 import PasskeyItem from '@/components/PasskeyItem.vue';
 import PasskeyRegister from '@/components/PasskeyRegister.vue';
 import { destroy } from '@/actions/Laravel/Passkeys/Http/Controllers/PasskeyRegistrationController';
+import { useTranslations } from '@/composables/useTranslations';
+
+const { t } = useTranslations();
 
 export type Props = {
     canManagePasskeys?: boolean;
@@ -46,9 +49,9 @@ const handleRegisterSuccess = () => {
                 >
                     <KeyRound class="text-muted-foreground h-7 w-7" />
                 </div>
-                <p class="font-medium">No passkeys yet</p>
+                <p class="font-medium">{{ t('No passkeys yet') }}</p>
                 <p class="text-muted-foreground mt-1 text-sm">
-                    Add a passkey to sign in without a password
+                    {{ t('Add a passkey to sign in without a password') }}
                 </p>
             </div>
         </div>

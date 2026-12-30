@@ -95,6 +95,17 @@ test('an administrator changes how the server presents itself', function () {
         ->and(storedSettings()->get('auth_layout'))->toBe('card');
 });
 
+test('the sidebar translates default links but preserves custom labels', function () {
+    $this->actingAs($this->admin)
+        ->get(route('dashboard', ['lang' => 'de']))
+        ->assertInertia(fn ($page) => $page->where('branding.documentationLinks.0.label', 'Dokumentation'));
+
+    saveSection('links', ['documentation_links' => [['label' => 'Rose', 'url' => 'https://wiki.example.com']]]);
+
+    $this->get(route('dashboard', ['lang' => 'de']))
+        ->assertInertia(fn ($page) => $page->where('branding.documentationLinks.0.label', 'Rose'));
+});
+
 test('saving one section leaves the others alone', function () {
     /*
      * Each tab posts only its own fields. If the controller wrote the whole

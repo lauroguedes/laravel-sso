@@ -11,6 +11,9 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useTranslations } from '@/composables/useTranslations';
+
+const { t } = useTranslations();
 
 export type FilterGroup = {
     /** The query parameter this group sets. */
@@ -46,8 +49,10 @@ const activeCount = computed(
                 <IconButton
                     :label="
                         activeCount > 0
-                            ? `Filters (${activeCount} active)`
-                            : 'Filters'
+                            ? t('Filters (:count active)', {
+                                  count: activeCount,
+                              })
+                            : t('Filters')
                     "
                     :icon="Filter"
                     variant="outline"
@@ -71,7 +76,7 @@ const activeCount = computed(
                         class="size-4"
                         :class="active[group.key] ? 'opacity-0' : ''"
                     />
-                    All
+                    {{ t('All') }}
                 </DropdownMenuItem>
 
                 <DropdownMenuItem

@@ -28,6 +28,9 @@ import { index as audit } from '@/routes/audit';
 import { index as sessions } from '@/routes/sessions';
 import { index as users } from '@/routes/users';
 import type { NavItem } from '@/types';
+import { useTranslations } from '@/composables/useTranslations';
+
+const { t } = useTranslations();
 
 const page = usePage();
 
@@ -39,24 +42,30 @@ const mainNavItems = computed<NavItem[]>(() => {
     const can = page.props.can;
 
     return [
-        { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
+        { title: t('Dashboard'), href: dashboard(), icon: LayoutGrid },
         ...(can.viewApplications
-            ? [{ title: 'Applications', href: applications(), icon: AppWindow }]
+            ? [
+                  {
+                      title: t('Applications'),
+                      href: applications(),
+                      icon: AppWindow,
+                  },
+              ]
             : []),
         ...(can.viewUsers
-            ? [{ title: 'Users', href: users(), icon: Users }]
+            ? [{ title: t('Users'), href: users(), icon: Users }]
             : []),
         ...(can.viewUsers
             ? [
                   {
-                      title: 'Sessions',
+                      title: t('Sessions'),
                       href: sessions(),
                       icon: MonitorSmartphone,
                   },
               ]
             : []),
         ...(can.viewAudit
-            ? [{ title: 'Audit', href: audit(), icon: ScrollText }]
+            ? [{ title: t('Audit'), href: audit(), icon: ScrollText }]
             : []),
     ];
 });

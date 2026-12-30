@@ -6,6 +6,9 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { dashboard } from '@/routes';
 import { confirm } from '@/routes/oidc/logout';
+import { useTranslations } from '@/composables/useTranslations';
+
+const { t } = useTranslations();
 
 /**
  * Asks before signing out when a logout request cannot show it comes from an
@@ -29,18 +32,23 @@ function signOut() {
         title="Sign out?"
         :description="
             application
-                ? `${application.name} is asking to sign you out.`
-                : 'A link is asking to sign you out.'
+                ? t(':application is asking to sign you out.', {
+                      application: application.name,
+                  })
+                : t('A link is asking to sign you out.')
         "
     >
-        <Head title="Sign out" />
+        <Head :title="t('Sign out')" />
 
         <div class="flex flex-col gap-6">
             <SignedInAccount />
 
             <p class="text-muted-foreground text-sm">
-                Signing out ends your session on this server. Applications you
-                use keep their own sessions until you sign out of them.
+                {{
+                    t(
+                        'Signing out ends your session on this server. Applications you use keep their own sessions until you sign out of them.',
+                    )
+                }}
             </p>
 
             <div class="flex flex-col gap-2 sm:flex-row-reverse">
@@ -51,11 +59,11 @@ function signOut() {
                     @click="signOut"
                 >
                     <Spinner v-if="form.processing" />
-                    Sign out
+                    {{ t('Sign out') }}
                 </Button>
 
                 <Button variant="outline" class="sm:flex-1" as-child>
-                    <Link :href="dashboard()">Stay signed in</Link>
+                    <Link :href="dashboard()">{{ t('Stay signed in') }}</Link>
                 </Button>
             </div>
         </div>

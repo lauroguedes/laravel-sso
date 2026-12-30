@@ -84,7 +84,7 @@ const { t } = useTranslations();
                 data-test="deny-button"
                 @click="emit('deny')"
             >
-                Cancel
+                {{ t('Cancel') }}
             </Button>
         </div>
 
@@ -99,7 +99,7 @@ const { t } = useTranslations();
                 rel="noopener noreferrer"
                 class="underline underline-offset-4"
             >
-                Privacy policy
+                {{ t('Privacy policy') }}
             </a>
             <a
                 v-if="consent.termsUrl"
@@ -108,7 +108,7 @@ const { t } = useTranslations();
                 rel="noopener noreferrer"
                 class="underline underline-offset-4"
             >
-                Terms
+                {{ t('Terms') }}
             </a>
         </p>
     </div>

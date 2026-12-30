@@ -6,6 +6,9 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { logout } from '@/routes';
 import { send } from '@/routes/verification';
+import { useTranslations } from '@/composables/useTranslations';
+
+const { t } = useTranslations();
 
 defineOptions({
     layout: {
@@ -21,12 +24,14 @@ defineProps<{
 </script>
 
 <template>
-    <Head title="Email verification" />
+    <Head :title="t('Email verification')" />
 
     <StatusMessage
         :message="
             status === 'verification-link-sent'
-                ? 'A new verification link has been sent to the email address you provided during registration.'
+                ? t(
+                      'A new verification link has been sent to the email address you provided during registration.',
+                  )
                 : null
         "
     />
@@ -38,11 +43,11 @@ defineProps<{
     >
         <Button :disabled="processing" variant="secondary">
             <Spinner v-if="processing" />
-            Resend verification email
+            {{ t('Resend verification email') }}
         </Button>
 
         <TextLink :href="logout()" as="button" class="mx-auto block text-sm">
-            Log out
+            {{ t('Log out') }}
         </TextLink>
     </Form>
 </template>

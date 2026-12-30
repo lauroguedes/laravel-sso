@@ -10,6 +10,9 @@ import { edit as editApplicationSettings } from '@/routes/application-settings';
 import { edit as editProfile } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
 import type { NavItem } from '@/types';
+import { useTranslations } from '@/composables/useTranslations';
+
+const { t } = useTranslations();
 
 /*
  * App settings describe the whole installation rather than the reader, so the
@@ -18,10 +21,10 @@ import type { NavItem } from '@/types';
 const page = usePage();
 
 const sidebarNavItems = computed<NavItem[]>(() => [
-    { title: 'Profile', href: editProfile() },
-    { title: 'Security', href: editSecurity() },
+    { title: t('Profile'), href: editProfile() },
+    { title: t('Security'), href: editSecurity() },
     ...(page.props.can.manageSettings
-        ? [{ title: 'App settings', href: editApplicationSettings() }]
+        ? [{ title: t('App settings'), href: editApplicationSettings() }]
         : []),
 ]);
 
@@ -31,15 +34,15 @@ const { isCurrentOrParentUrl } = useCurrentUrl();
 <template>
     <div class="mx-auto w-full max-w-5xl px-4 py-8">
         <Heading
-            title="Settings"
-            description="Manage your profile and account settings"
+            :title="t('Settings')"
+            :description="t('Manage your profile and account settings')"
         />
 
         <div class="flex flex-col lg:flex-row lg:space-x-12">
             <aside class="w-full lg:w-48">
                 <nav
                     class="flex flex-col space-y-1 space-x-0"
-                    aria-label="Settings"
+                    :aria-label="t('Settings')"
                 >
                     <Button
                         v-for="item in sidebarNavItems"

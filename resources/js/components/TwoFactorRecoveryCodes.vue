@@ -83,7 +83,7 @@ onMounted(async () => {
                         type="submit"
                         :disabled="processing"
                     >
-                        <RefreshCw /> Regenerate codes
+                        <RefreshCw /> {{ t('Regenerate codes') }}
                     </Button>
                 </Form>
             </div>
@@ -119,10 +119,15 @@ onMounted(async () => {
                         </div>
                     </div>
                     <p class="text-muted-foreground text-xs select-none">
-                        Each recovery code can be used once to access your
-                        account and will be removed after use. If you need more,
-                        click
-                        <span class="font-bold">Regenerate codes</span> above.
+                        {{
+                            t(
+                                'Each recovery code can be used once to access your account and will be removed after use. If you need more, click',
+                            )
+                        }}
+                        <span class="font-bold">{{
+                            t('Regenerate codes')
+                        }}</span>
+                        {{ t('above.') }}
                     </p>
                 </div>
             </div>

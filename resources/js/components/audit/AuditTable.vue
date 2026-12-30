@@ -44,7 +44,7 @@ const columns = computed<DataTableColumn[]>(() => [
         :rows="entries"
         :row-key="(entry) => entry.id"
         :sort="sort"
-        empty="Nothing recorded yet."
+        :empty="t('Nothing recorded yet.')"
         @update:sort="(next) => $emit('update:sort', next)"
     >
         <template #toolbar><slot name="toolbar" /></template>
@@ -53,20 +53,18 @@ const columns = computed<DataTableColumn[]>(() => [
 
         <template #cell-event="{ row }">
             <div class="flex items-center gap-2">
-                <span class="font-medium">{{ t(row.label) }}</span>
+                <span class="font-medium">{{ row.label }}</span>
                 <Badge
                     :variant="
                         row.stream === 'security' ? 'destructive' : 'secondary'
                     "
                 >
                     {{
-                        t(
-                            row.stream === 'security'
-                                ? 'Security'
-                                : row.stream === 'administration'
-                                  ? 'Administration'
-                                  : row.stream,
-                        )
+                        row.stream === 'security'
+                            ? t('Security')
+                            : row.stream === 'administration'
+                              ? t('Administration')
+                              : row.stream
                     }}
                 </Badge>
             </div>
@@ -79,7 +77,7 @@ const columns = computed<DataTableColumn[]>(() => [
                 <div class="text-muted-foreground">{{ row.causer.email }}</div>
             </div>
             <span v-else class="text-muted-foreground text-sm">
-                Not signed in
+                {{ t('Not signed in') }}
             </span>
         </template>
 

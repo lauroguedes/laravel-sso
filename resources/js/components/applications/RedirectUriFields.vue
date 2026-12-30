@@ -91,8 +91,11 @@ function remove(index: number) {
         </Button>
 
         <p class="text-muted-foreground text-sm">
-            URIs are matched exactly, so wildcards are not accepted. HTTPS is
-            required except on localhost.
+            {{
+                t(
+                    'URIs are matched exactly, so wildcards are not accepted. HTTPS is required except on localhost.',
+                )
+            }}
         </p>
     </div>
 </template>

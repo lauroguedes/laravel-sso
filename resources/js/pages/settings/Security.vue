@@ -37,6 +37,7 @@ defineOptions({
         breadcrumbs: [
             {
                 title: 'Security settings',
+                translate: true,
                 href: edit(),
             },
         ],
@@ -45,13 +46,15 @@ defineOptions({
 </script>
 
 <template>
-    <Head title="Security settings" />
+    <Head :title="t('Security settings')" />
 
     <div class="space-y-6">
         <Heading
             variant="small"
-            title="Security"
-            description="Your password, and the second factors that stand behind it"
+            :title="t('Security')"
+            :description="
+                t('Your password, and the second factors that stand behind it')
+            "
         />
 
         <Tabs
@@ -60,12 +63,12 @@ defineOptions({
             @update:model-value="rememberTab"
         >
             <TabsList>
-                <TabsTrigger value="password">Password</TabsTrigger>
+                <TabsTrigger value="password">{{ t('Password') }}</TabsTrigger>
                 <TabsTrigger v-if="canManageTwoFactor" value="two-factor">
                     {{ t('Two-factor') }}
                 </TabsTrigger>
                 <TabsTrigger v-if="canManagePasskeys" value="passkeys">
-                    Passkeys
+                    {{ t('Passkeys') }}
                 </TabsTrigger>
             </TabsList>
 
@@ -93,37 +96,39 @@ defineOptions({
                     v-slot="{ errors, processing }"
                 >
                     <div class="grid gap-2">
-                        <Label for="current_password">Current password</Label>
+                        <Label for="current_password">{{
+                            t('Current password')
+                        }}</Label>
                         <PasswordInput
                             id="current_password"
                             name="current_password"
                             autocomplete="current-password"
-                            placeholder="Current password"
+                            :placeholder="t('Current password')"
                         />
                         <InputError :message="errors.current_password" />
                     </div>
 
                     <div class="grid gap-2">
-                        <Label for="password">New password</Label>
+                        <Label for="password">{{ t('New password') }}</Label>
                         <PasswordInput
                             id="password"
                             name="password"
                             autocomplete="new-password"
-                            placeholder="New password"
+                            :placeholder="t('New password')"
                             :passwordrules="props.passwordRules"
                         />
                         <InputError :message="errors.password" />
                     </div>
 
                     <div class="grid gap-2">
-                        <Label for="password_confirmation"
-                            >Confirm password</Label
-                        >
+                        <Label for="password_confirmation">{{
+                            t('Confirm password')
+                        }}</Label>
                         <PasswordInput
                             id="password_confirmation"
                             name="password_confirmation"
                             autocomplete="new-password"
-                            placeholder="Confirm password"
+                            :placeholder="t('Confirm password')"
                             :passwordrules="props.passwordRules"
                         />
                         <InputError :message="errors.password_confirmation" />
@@ -134,7 +139,7 @@ defineOptions({
                             :disabled="processing"
                             data-test="update-password-button"
                         >
-                            Save
+                            {{ t('Save') }}
                         </Button>
                     </div>
                 </Form>

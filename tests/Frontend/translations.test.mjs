@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
 import { createInertiaApp } from '@inertiajs/vue3';
 import vue from '@vitejs/plugin-vue';
-import { createSSRApp, h } from 'vue';
+import { createSSRApp, h, nextTick, ref } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 import { createServer } from 'vite';
 
@@ -13,6 +13,12 @@ let Pagination;
 let RedirectUriFields;
 let PasskeyItem;
 let AuthLayout;
+let Login;
+let ForgotPassword;
+let ResetPassword;
+let Dashboard;
+let Users;
+let AccessDenied;
 let Register;
 let TwoFactorChallenge;
 let i18n;
@@ -39,6 +45,24 @@ before(async () => {
     ).default;
     AuthLayout = (
         await server.ssrLoadModule('/resources/js/layouts/AuthLayout.vue')
+    ).default;
+    Login = (await server.ssrLoadModule('/resources/js/pages/auth/Login.vue'))
+        .default;
+    ForgotPassword = (
+        await server.ssrLoadModule(
+            '/resources/js/pages/auth/ForgotPassword.vue',
+        )
+    ).default;
+    ResetPassword = (
+        await server.ssrLoadModule('/resources/js/pages/auth/ResetPassword.vue')
+    ).default;
+    Dashboard = (
+        await server.ssrLoadModule('/resources/js/pages/Dashboard.vue')
+    ).default;
+    Users = (await server.ssrLoadModule('/resources/js/pages/users/Index.vue'))
+        .default;
+    AccessDenied = (
+        await server.ssrLoadModule('/resources/js/pages/oauth/AccessDenied.vue')
     ).default;
     Register = (
         await server.ssrLoadModule('/resources/js/pages/auth/Register.vue')
@@ -79,7 +103,10 @@ async function render(component, props, locale) {
         render: renderToString,
     });
 
-    return result.body;
+    // Inertia also embeds the full dictionary in the page's JSON script.
+    const html = result.body.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '');
+
+    return result.head.join('') + html;
 }
 
 void test('pagination translates its full range in both languages', async () => {
@@ -95,10 +122,75 @@ void test('pagination translates its full range in both languages', async () => 
     };
 
     assert.match(await render(Pagination, props, 'en'), /Showing 16–25 of 25/);
+    const german = await render(Pagination, props, 'de');
+    assert.match(german, /16–25 von 25 angezeigt/);
+    assert.match(german, /aria-label="Seite 2"/);
+    assert.match(german, /aria-label="Vorherige Seite"/);
+});
+
+void test('users list translates headings, table controls and actions but not names or roles', async () => {
+    const props = {
+        auth: { user: { id: 1 } },
+        users: {
+            data: [
+                {
+                    id: 2,
+                    name: 'Rose',
+                    email: 'rose@example.test',
+                    email_verified: true,
+                    disabled: false,
+                    roles: ['Security'],
+                    last_login_at: null,
+                    created_at: null,
+                },
+            ],
+            from: 1,
+            to: 1,
+            total: 1,
+            current_page: 1,
+            last_page: 1,
+            per_page: 15,
+        },
+        filters: { search: null },
+        availableRoles: ['Security'],
+        canManage: true,
+    };
+    const english = await render(Users, props, 'en');
+    const german = await render(Users, props, 'de');
+
     assert.match(
-        await render(Pagination, props, 'de'),
-        /16–25 von 25 angezeigt/,
+        english,
+        /People who can authenticate through this Identity Provider/,
     );
+    assert.match(english, /aria-label="Actions for Rose"/);
+    assert.match(
+        german,
+        /Personen, die sich über diesen Identity Provider authentifizieren können/,
+    );
+    assert.match(german, /Benutzer hinzufügen/);
+    assert.match(german, /placeholder="Nach Name oder E-Mail suchen"/);
+    assert.match(german, /aria-label="Sortieren nach: Letzte Anmeldung"/);
+    assert.match(german, /aria-label="Aktionen für Rose"/);
+    assert.match(german, />\s*Rose\s*</);
+    assert.match(german, />\s*Security\s*</);
+    assert.doesNotMatch(
+        german,
+        /Rosa|People who can authenticate|Last sign-in|Search users/,
+    );
+});
+
+void test('translated messages insert application names literally', async () => {
+    const html = await render(
+        AccessDenied,
+        { application: { name: 'Rose $&' } },
+        'de',
+    );
+
+    assert.match(
+        html,
+        /Ihr Konto ist nicht berechtigt, Rose \$&amp; zu verwenden\./,
+    );
+    assert.match(html, /Zurück zur Übersicht/);
 });
 
 void test('redirect URI controls translate without changing form values', async () => {
@@ -153,6 +245,23 @@ void test('custom consent copy is marked as non-translatable', async () => {
     assert.match(html, /translate="no">[\s\n]*Rose/);
 });
 
+void test('auth layout translates its static title and description', async () => {
+    const html = await render(
+        AuthLayout,
+        {
+            title: 'Log in to your account',
+            description: 'Enter your email and password below to log in',
+        },
+        'de',
+    );
+
+    assert.match(html, /Bei Ihrem Konto anmelden/);
+    assert.match(
+        html,
+        /Geben Sie unten Ihre E-Mail-Adresse und Ihr Passwort ein/,
+    );
+});
+
 void test('locale synchronization only updates the document language', () => {
     const previousDocument = globalThis.document;
     globalThis.document = { documentElement: { lang: 'en' } };
@@ -165,6 +274,69 @@ void test('locale synchronization only updates the document language', () => {
     } finally {
         globalThis.document = previousDocument;
     }
+});
+
+void test('locale synchronization follows history-restored page props', async () => {
+    const previousDocument = globalThis.document;
+    globalThis.document = { documentElement: { lang: 'en' } };
+    const restoredLocale = ref('en');
+
+    try {
+        const stop = i18n.watchTranslationLocale(restoredLocale);
+        assert.equal(document.documentElement.lang, 'en');
+
+        restoredLocale.value = 'de';
+        await nextTick();
+        assert.equal(document.documentElement.lang, 'de');
+
+        restoredLocale.value = 'en';
+        await nextTick();
+        assert.equal(document.documentElement.lang, 'en');
+        stop();
+    } finally {
+        globalThis.document = previousDocument;
+    }
+});
+
+void test('login, password reset and dashboard use explicit translations', async () => {
+    const login = await render(
+        Login,
+        { canResetPassword: true, registerUrl: '/register' },
+        'de',
+    );
+    const forgotPassword = await render(ForgotPassword, {}, 'de');
+    const resetPassword = await render(
+        ResetPassword,
+        { token: 'test-token', email: 'rose@example.test', passwordRules: '' },
+        'de',
+    );
+    const dashboard = await render(
+        Dashboard,
+        {
+            counts: {
+                applications: 1,
+                users: 2,
+                disabled_users: 0,
+                sessions: 1,
+                tokens: 3,
+            },
+            recent: null,
+        },
+        'de',
+    );
+
+    assert.match(login, /E-Mail-Adresse/);
+    assert.match(login, /Passwort vergessen\?/);
+    assert.match(login, /Angemeldet bleiben/);
+    assert.match(login, /Anmelden/);
+    assert.match(forgotPassword, /Passwort vergessen/);
+    assert.match(forgotPassword, /Link zum Zurücksetzen des Passworts senden/);
+    assert.match(resetPassword, /Passwort zurücksetzen/);
+    assert.match(resetPassword, /Passwort bestätigen/);
+    assert.match(dashboard, /Übersicht/);
+    assert.match(dashboard, /Der aktuelle Status dieses Identity Providers/);
+    assert.match(dashboard, /Anwendungen/);
+    assert.match(dashboard, /Deaktivierte Benutzer/);
 });
 
 void test('registration fields use explicit component translations', async () => {

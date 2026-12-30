@@ -33,6 +33,9 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { useTranslations } from '@/composables/useTranslations';
+
+const { t } = useTranslations();
 
 /**
  * A list of records, with sortable columns and a column picker.
@@ -55,7 +58,7 @@ const {
     columns,
     rows,
     sort = null,
-    empty = 'Nothing to show.',
+    empty,
     rowKey,
 } = defineProps<{
     columns: DataTableColumn[];
@@ -82,7 +85,7 @@ const definitions = computed<ColumnDef<TRow>[]>(() =>
     columns.map((column) => ({
         id: column.id,
         accessorKey: column.id,
-        header: column.header,
+        header: t(column.header),
         enableSorting: column.sortable === true,
         enableHiding: column.alwaysVisible !== true,
         meta: { align: column.align ?? 'left' },
@@ -168,7 +171,7 @@ function sortIcon(column: Column<TRow, unknown>) {
                     <DropdownMenuTrigger as-child>
                         <span>
                             <IconButton
-                                label="Columns"
+                                :label="t('Columns')"
                                 :icon="SlidersHorizontal"
                                 variant="outline"
                             />
@@ -176,7 +179,9 @@ function sortIcon(column: Column<TRow, unknown>) {
                     </DropdownMenuTrigger>
 
                     <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Shown columns</DropdownMenuLabel>
+                        <DropdownMenuLabel>{{
+                            t('Shown columns')
+                        }}</DropdownMenuLabel>
                         <DropdownMenuSeparator />
 
                         <DropdownMenuCheckboxItem
@@ -208,7 +213,13 @@ function sortIcon(column: Column<TRow, unknown>) {
                                 v-if="header.column.getCanSort()"
                                 type="button"
                                 class="hover:text-foreground inline-flex items-center gap-1.5 transition-colors"
-                                :aria-label="`Sort by ${header.column.columnDef.header}`"
+                                :aria-label="
+                                    t('Sort by :column', {
+                                        column: String(
+                                            header.column.columnDef.header,
+                                        ),
+                                    })
+                                "
                                 @click="toggleSort(header.column)"
                             >
                                 {{ header.column.columnDef.header }}
@@ -235,7 +246,7 @@ function sortIcon(column: Column<TRow, unknown>) {
                         v-if="table.getRowModel().rows.length === 0"
                         :colspan="headers.length"
                     >
-                        {{ empty }}
+                        {{ empty ?? t('Nothing to show.') }}
                     </TableEmpty>
 
                     <TableRow

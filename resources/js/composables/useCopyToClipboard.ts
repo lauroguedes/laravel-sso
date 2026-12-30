@@ -1,6 +1,7 @@
 import type { ComputedRef, Ref } from 'vue';
 import { useClipboard } from '@vueuse/core';
 import { computed } from 'vue';
+import { useTranslations } from '@/composables/useTranslations';
 
 export type UseCopyToClipboardReturn = {
     copy: (value: string) => Promise<void>;
@@ -18,14 +19,17 @@ export type UseCopyToClipboardReturn = {
  * disagree about how long the confirmation lasts.
  */
 export function useCopyToClipboard(
-    resting: () => string,
+    resting: () => string | undefined,
 ): UseCopyToClipboardReturn {
+    const { t } = useTranslations();
     const { copy, copied, isSupported } = useClipboard({ copiedDuring: 2000 });
 
     return {
         copy,
         copied,
         isSupported,
-        label: computed(() => (copied.value ? 'Copied' : resting())),
+        label: computed(() =>
+            copied.value ? t('Copied') : (resting() ?? t('Copy')),
+        ),
     };
 }

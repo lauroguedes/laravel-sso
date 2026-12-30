@@ -7,15 +7,22 @@ export function useTranslations() {
 
     const t = (
         message: string,
-        replacements: Record<string, string | number> = {},
+        replacements?: Record<string, string | number>,
     ) => {
-        let translated = page.props.translations[message] ?? message;
+        const { translations } = page.props;
+        const translated = Object.hasOwn(translations, message)
+            ? translations[message]
+            : message;
 
-        for (const [key, value] of Object.entries(replacements)) {
-            translated = translated.replaceAll(`:${key}`, String(value));
+        if (!replacements) {
+            return translated;
         }
 
-        return translated;
+        return translated.replace(/:(\w+)/g, (placeholder, key: string) =>
+            Object.hasOwn(replacements, key)
+                ? String(replacements[key])
+                : placeholder,
+        );
     };
 
     return { locale, t };

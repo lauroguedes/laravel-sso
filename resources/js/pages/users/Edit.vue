@@ -29,6 +29,9 @@ import type {
     ApplicationAccessSummary,
     UserSummary,
 } from '@/types/administration';
+import { useTranslations } from '@/composables/useTranslations';
+
+const { t } = useTranslations();
 
 const { user, availableRoles } = defineProps<{
     user: UserSummary;
@@ -41,7 +44,7 @@ const { user, availableRoles } = defineProps<{
 
 defineOptions({
     layout: {
-        breadcrumbs: [{ title: 'Users', href: index() }],
+        breadcrumbs: [{ title: 'Users', translate: true, href: index() }],
     },
 });
 
@@ -69,10 +72,10 @@ function signOutEverywhere() {
                         :active="!user.disabled"
                         :active-label="
                             user.email_verified
-                                ? 'Active'
-                                : 'Active, unverified'
+                                ? t('Active')
+                                : t('Active, unverified')
                         "
-                        inactive-label="Disabled"
+                        :inactive-label="t('Disabled')"
                     />
                 </span>
 
@@ -83,20 +86,24 @@ function signOutEverywhere() {
         <div class="grid items-start gap-6 lg:grid-cols-2">
             <Card>
                 <CardHeader>
-                    <CardTitle>Activity</CardTitle>
+                    <CardTitle>{{ t('Activity') }}</CardTitle>
                 </CardHeader>
 
                 <CardContent class="grid gap-3 text-sm sm:grid-cols-2">
                     <div>
-                        <div class="text-muted-foreground">Last sign-in</div>
+                        <div class="text-muted-foreground">
+                            {{ t('Last sign-in') }}
+                        </div>
                         <div>
-                            {{ formatDateTime(user.last_login_at, 'Never') }}
+                            {{ formatDateTime(user.last_login_at, t('Never')) }}
                         </div>
                     </div>
                     <div>
-                        <div class="text-muted-foreground">Created</div>
+                        <div class="text-muted-foreground">
+                            {{ t('Created') }}
+                        </div>
                         <div>
-                            {{ formatDateTime(user.created_at, 'Never') }}
+                            {{ formatDateTime(user.created_at, t('Never')) }}
                         </div>
                     </div>
                 </CardContent>
@@ -104,10 +111,13 @@ function signOutEverywhere() {
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Application access</CardTitle>
+                    <CardTitle>{{ t('Application access') }}</CardTitle>
                     <CardDescription>
-                        Granted from each application's own page, where the
-                        roles it defines are listed.
+                        {{
+                            t(
+                                "Granted from each application's own page, where the roles it defines are listed.",
+                            )
+                        }}
                     </CardDescription>
                 </CardHeader>
 
@@ -132,19 +142,22 @@ function signOutEverywhere() {
                                     v-if="!access.application_enabled"
                                     variant="destructive"
                                 >
-                                    Disabled
+                                    {{ t('Disabled') }}
                                 </Badge>
                             </div>
 
                             <span class="text-muted-foreground text-sm">
-                                {{ access.role_name ?? 'No role' }}
+                                {{ access.role_name ?? t('No role') }}
                             </span>
                         </li>
                     </ul>
 
                     <p v-else class="text-muted-foreground text-sm">
-                        This user has not been granted access to any
-                        application.
+                        {{
+                            t(
+                                'This user has not been granted access to any application.',
+                            )
+                        }}
                     </p>
                 </CardContent>
             </Card>
@@ -156,12 +169,12 @@ function signOutEverywhere() {
             >
                 <Card>
                     <CardHeader>
-                        <CardTitle>Details</CardTitle>
+                        <CardTitle>{{ t('Details') }}</CardTitle>
                     </CardHeader>
 
                     <CardContent class="space-y-4">
                         <div class="grid gap-2">
-                            <Label for="name">Name</Label>
+                            <Label for="name">{{ t('Name') }}</Label>
                             <Input
                                 id="name"
                                 name="name"
@@ -173,7 +186,7 @@ function signOutEverywhere() {
                         </div>
 
                         <div class="grid gap-2">
-                            <Label for="email">Email address</Label>
+                            <Label for="email">{{ t('Email address') }}</Label>
                             <Input
                                 id="email"
                                 name="email"
@@ -194,7 +207,7 @@ function signOutEverywhere() {
                                 :disabled="!canManage"
                             />
                             <Label for="email_verified" class="font-normal">
-                                Email address is verified
+                                {{ t('Email address is verified') }}
                             </Label>
                         </div>
                     </CardContent>
@@ -202,15 +215,17 @@ function signOutEverywhere() {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>Password</CardTitle>
+                        <CardTitle>{{ t('Password') }}</CardTitle>
                         <CardDescription>
-                            Leave blank to keep the current password.
+                            {{ t('Leave blank to keep the current password.') }}
                         </CardDescription>
                     </CardHeader>
 
                     <CardContent class="space-y-4">
                         <div class="grid gap-2">
-                            <Label for="password">New password</Label>
+                            <Label for="password">{{
+                                t('New password')
+                            }}</Label>
                             <PasswordInput
                                 id="password"
                                 name="password"
@@ -222,7 +237,7 @@ function signOutEverywhere() {
 
                         <div class="grid gap-2">
                             <Label for="password_confirmation">
-                                Confirm new password
+                                {{ t('Confirm new password') }}
                             </Label>
                             <PasswordInput
                                 id="password_confirmation"
@@ -239,11 +254,13 @@ function signOutEverywhere() {
 
                 <Card v-if="availableRoles.length > 0" class="lg:col-span-2">
                     <CardHeader>
-                        <CardTitle>Platform roles</CardTitle>
+                        <CardTitle>{{ t('Platform roles') }}</CardTitle>
                         <CardDescription>
-                            These grant access to this administration console.
-                            They are separate from any role inside an
-                            application.
+                            {{
+                                t(
+                                    'These grant access to this administration console. They are separate from any role inside an application.',
+                                )
+                            }}
                         </CardDescription>
                     </CardHeader>
 
@@ -266,32 +283,43 @@ function signOutEverywhere() {
                     :disabled="processing"
                 >
                     <Spinner v-if="processing" />
-                    Save changes
+                    {{ t('Save changes') }}
                 </Button>
             </Form>
 
             <Card v-if="canRevokeSessions" class="border-destructive/40">
                 <CardHeader>
-                    <CardTitle>Sign out everywhere</CardTitle>
+                    <CardTitle>{{ t('Sign out everywhere') }}</CardTitle>
                     <CardDescription>
-                        Ends every browser session and revokes every token
-                        applications hold for this user. They can sign in again
-                        unless the account is also disabled.
+                        {{
+                            t(
+                                'Ends every browser session and revokes every token applications hold for this user. They can sign in again unless the account is also disabled.',
+                            )
+                        }}
                     </CardDescription>
                 </CardHeader>
 
                 <CardContent>
                     <DangerousAction
-                        title="Sign this user out everywhere?"
-                        :description="`${user.name} will be signed out of this server and every application that holds a token for them. Applications will have to send them back to sign in.`"
-                        confirm-label="Sign out everywhere"
+                        :title="t('Sign this user out everywhere?')"
+                        :description="
+                            t(
+                                ':user will be signed out of this server and every application that holds a token for them. Applications will have to send them back to sign in.',
+                                { user: user.name },
+                            )
+                        "
+                        :confirm-label="t('Sign out everywhere')"
                         @confirm="signOutEverywhere"
                     >
                         <Button
                             variant="destructive"
-                            :aria-label="`Sign ${user.name} out everywhere`"
+                            :aria-label="
+                                t('Sign :user out everywhere', {
+                                    user: user.name,
+                                })
+                            "
                         >
-                            Sign out everywhere
+                            {{ t('Sign out everywhere') }}
                         </Button>
                     </DangerousAction>
                 </CardContent>
@@ -300,18 +328,24 @@ function signOutEverywhere() {
             <Card v-if="canChangeStatus" class="border-destructive/40">
                 <CardHeader>
                     <CardTitle>{{
-                        user.disabled ? 'Restore access' : 'Disable access'
+                        user.disabled
+                            ? t('Restore access')
+                            : t('Disable access')
                     }}</CardTitle>
                     <CardDescription>
                         <template v-if="user.disabled">
-                            The user will be able to sign in again immediately.
+                            {{
+                                t(
+                                    'The user will be able to sign in again immediately.',
+                                )
+                            }}
                         </template>
                         <template v-else>
-                            The user will be signed out of this server and
-                            refused at every sign-in. Their account and history
-                            are kept. Tokens applications already hold keep
-                            working until they expire &mdash; revoke those
-                            above.
+                            {{
+                                t(
+                                    'The user will be signed out of this server and refused at every sign-in. Their account and history are kept. Tokens applications already hold keep working until they expire — revoke those above.',
+                                )
+                            }}
                         </template>
                     </CardDescription>
                 </CardHeader>
@@ -322,17 +356,24 @@ function signOutEverywhere() {
                         variant="outline"
                         @click="setEnabled(true)"
                     >
-                        Enable user
+                        {{ t('Enable user') }}
                     </Button>
 
                     <DangerousAction
                         v-else
-                        title="Disable this user?"
-                        :description="`${user.name} will be refused at sign-in until re-enabled. Tokens applications already hold are not revoked.`"
-                        confirm-label="Disable user"
+                        :title="t('Disable this user?')"
+                        :description="
+                            t(
+                                ':user will be refused at sign-in until re-enabled. Tokens applications already hold are not revoked.',
+                                { user: user.name },
+                            )
+                        "
+                        :confirm-label="t('Disable user')"
                         @confirm="setEnabled(false)"
                     >
-                        <Button variant="destructive">Disable user</Button>
+                        <Button variant="destructive">{{
+                            t('Disable user')
+                        }}</Button>
                     </DangerousAction>
                 </CardContent>
             </Card>

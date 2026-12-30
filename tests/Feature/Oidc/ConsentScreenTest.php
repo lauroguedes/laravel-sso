@@ -214,12 +214,16 @@ describe('as worded on the Consent tab', function () {
                 ->where('auth.user.name', 'Rose'));
     });
 
-    test('an application with no description gets a general message', function () {
-        $this->application->forceFill(['description' => null])->save();
+    test('only the fallback consent message is translated', function (string $locale, ?string $description, string $expected) {
+        $this->application->forceFill(['description' => $description])->save();
 
-        authorizationRequest($this->user, $this->application)
-            ->assertInertia(fn ($page) => $page->where('consent.message', ConsentScreen::DEFAULT_MESSAGE));
-    });
+        authorizationRequest($this->user, $this->application, ['lang' => $locale])
+            ->assertInertia(fn ($page) => $page->where('consent.message', $expected));
+    })->with([
+        ['en', null, ConsentScreen::DEFAULT_MESSAGE],
+        ['de', null, 'Diese Anwendung möchte Ihr Konto verwenden.'],
+        ['de', ConsentScreen::DEFAULT_MESSAGE, ConsentScreen::DEFAULT_MESSAGE],
+    ]);
 
     test('an administrator\'s wording replaces the defaults', function () {
         app(Settings::class)->put([

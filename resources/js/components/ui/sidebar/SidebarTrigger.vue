@@ -4,6 +4,9 @@ import { PanelLeftClose, PanelLeftOpen } from "@lucide/vue"
 import { cn } from "@/lib/utils"
 import { Button } from '@/components/ui/button'
 import { useSidebar } from "./utils"
+import { useTranslations } from "@/composables/useTranslations"
+
+const { t } = useTranslations()
 
 const props = defineProps<{
   class?: HTMLAttributes["class"]
@@ -23,6 +26,6 @@ const { isMobile, state, toggleSidebar } = useSidebar()
   >
     <PanelLeftOpen v-if="isMobile || state === 'collapsed'" />
     <PanelLeftClose v-else />
-    <span class="sr-only">Toggle sidebar</span>
+    <span class="sr-only">{{ t('Toggle sidebar') }}</span>
   </Button>
 </template>

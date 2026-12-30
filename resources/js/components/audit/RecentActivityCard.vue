@@ -30,7 +30,7 @@ const { t } = useTranslations();
                     class="flex items-baseline justify-between gap-3 py-2 text-sm first:pt-0"
                 >
                     <div class="min-w-0">
-                        <div>{{ t(entry.label) }}</div>
+                        <div>{{ entry.label }}</div>
                         <div class="text-muted-foreground truncate">
                             {{ entry.causer?.name ?? causerFallback }}
                             <template v-if="showAddress && entry.ip_address">
@@ -45,7 +45,7 @@ const { t } = useTranslations();
             </ul>
 
             <p v-else class="text-muted-foreground text-sm">
-                Nothing recorded yet.
+                {{ t('Nothing recorded yet.') }}
             </p>
         </CardContent>
     </Card>

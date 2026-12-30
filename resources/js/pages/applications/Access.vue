@@ -41,6 +41,9 @@ import type {
     Paginator,
     UserCandidate,
 } from '@/types/administration';
+import { useTranslations } from '@/composables/useTranslations';
+
+const { t } = useTranslations();
 
 const grantColumns: DataTableColumn[] = [
     { id: 'user', header: 'User', alwaysVisible: true },
@@ -50,7 +53,9 @@ const grantColumns: DataTableColumn[] = [
 
 defineOptions({
     layout: {
-        breadcrumbs: [{ title: 'Applications', href: index() }],
+        breadcrumbs: [
+            { title: 'Applications', translate: true, href: index() },
+        ],
     },
 });
 
@@ -114,7 +119,9 @@ function changeRole(grant: ApplicationGrantSummary, value: string) {
  * rather than repeated on every row of the payload.
  */
 function roleName(grant: ApplicationGrantSummary): string {
-    return roles.find((role) => role.id === grant.role_id)?.name ?? 'No role';
+    return (
+        roles.find((role) => role.id === grant.role_id)?.name ?? t('No role')
+    );
 }
 
 function revoke(grant: ApplicationGrantSummary) {
@@ -123,20 +130,29 @@ function revoke(grant: ApplicationGrantSummary) {
 </script>
 
 <template>
-    <Head :title="`${application.name} access`" />
+    <Head
+        :title="t(':application access', { application: application.name })"
+    />
 
     <ApplicationLayout
         :application="application"
         :sections="sections"
-        description="Who may sign in to this application, and the role they hold there"
+        :description="
+            t(
+                'Who may sign in to this application, and the role they hold there',
+            )
+        "
         :can-manage="canManageApplication"
     >
         <Card>
             <CardHeader>
-                <CardTitle>Users with access</CardTitle>
+                <CardTitle>{{ t('Users with access') }}</CardTitle>
                 <CardDescription>
-                    A user with access but no role can sign in without being
-                    granted any capability.
+                    {{
+                        t(
+                            'A user with access but no role can sign in without being granted any capability.',
+                        )
+                    }}
                 </CardDescription>
             </CardHeader>
 
@@ -147,15 +163,15 @@ function revoke(grant: ApplicationGrantSummary) {
                     :row-key="(grant) => grant.id"
                     :empty="
                         grantFilters.search
-                            ? 'Nobody with access matches this search.'
-                            : 'Nobody has been granted access yet.'
+                            ? t('Nobody with access matches this search.')
+                            : t('Nobody has been granted access yet.')
                     "
                 >
                     <template #toolbar>
                         <SearchInput
                             v-model="grantSearch"
-                            placeholder="Search by name or email"
-                            label="Search users with access"
+                            :placeholder="t('Search by name or email')"
+                            :label="t('Search users with access')"
                         />
                     </template>
 
@@ -166,7 +182,7 @@ function revoke(grant: ApplicationGrantSummary) {
                                 v-if="row.user.disabled"
                                 variant="destructive"
                             >
-                                Disabled
+                                {{ t('Disabled') }}
                             </Badge>
                         </div>
                         <div class="text-muted-foreground text-sm">
@@ -188,14 +204,16 @@ function revoke(grant: ApplicationGrantSummary) {
                         >
                             <SelectTrigger
                                 class="w-44"
-                                :aria-label="`Role for ${row.user.name}`"
+                                :aria-label="
+                                    t('Role for :user', { user: row.user.name })
+                                "
                             >
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem :value="NO_ROLE"
-                                    >No role</SelectItem
-                                >
+                                <SelectItem :value="NO_ROLE">{{
+                                    t('No role')
+                                }}</SelectItem>
                                 <SelectItem
                                     v-for="role in roles"
                                     :key="role.id"
@@ -212,15 +230,27 @@ function revoke(grant: ApplicationGrantSummary) {
                     <template #cell-actions="{ row }">
                         <DangerousAction
                             v-if="canManage"
-                            title="Revoke access?"
-                            :description="`${row.user.name} will no longer be able to sign in to ${application.name}.`"
-                            confirm-label="Revoke access"
+                            :title="t('Revoke access?')"
+                            :description="
+                                t(
+                                    ':user will no longer be able to sign in to :application.',
+                                    {
+                                        user: row.user.name,
+                                        application: application.name,
+                                    },
+                                )
+                            "
+                            :confirm-label="t('Revoke access')"
                             @confirm="revoke(row)"
                         >
                             <Button
                                 variant="ghost"
                                 size="icon"
-                                :aria-label="`Revoke access for ${row.user.name}`"
+                                :aria-label="
+                                    t('Revoke access for :user', {
+                                        user: row.user.name,
+                                    })
+                                "
                             >
                                 <X class="size-4" />
                             </Button>
@@ -243,12 +273,20 @@ function revoke(grant: ApplicationGrantSummary) {
         <CandidatePicker
             v-if="canManage"
             v-model:search="candidateSearch"
-            title="Grant access"
-            description="Search for a user who does not yet have access. Assign a role once they have been added."
-            search-label="Search users to grant access"
-            action="Grant"
+            :title="t('Grant access')"
+            :description="
+                t(
+                    'Search for a user who does not yet have access. Assign a role once they have been added.',
+                )
+            "
+            :search-label="t('Search users to grant access')"
+            :action="t('Grant')"
             :candidates="candidates"
-            empty="No users match this search, or everyone matching already has access."
+            :empty="
+                t(
+                    'No users match this search, or everyone matching already has access.',
+                )
+            "
             @select="grantAccess"
             @update:page="goToCandidatesPage"
             @update:per-page="(size) => filterCandidates('per_page', size)"

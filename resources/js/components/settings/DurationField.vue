@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/input-group';
 import type { DurationUnit } from '@/lib/duration';
 import { humanizeDuration } from '@/lib/duration';
+import { useTranslations } from '@/composables/useTranslations';
 
 /**
  * A length of time, in whatever unit the server stores it in.
@@ -33,8 +34,9 @@ const { defaultValue, unit } = defineProps<{
 }>();
 
 const entered = ref(defaultValue);
+const { t } = useTranslations();
 
-const reading = computed(() => humanizeDuration(entered.value, unit));
+const reading = computed(() => humanizeDuration(entered.value, unit, t));
 </script>
 
 <template>
@@ -74,7 +76,7 @@ const reading = computed(() => humanizeDuration(entered.value, unit));
             -->
             <InputGroupAddon align="inline-end">
                 <InputGroupText class="tabular-nums">
-                    {{ reading ?? unit }}
+                    {{ reading ?? t(unit) }}
                 </InputGroupText>
             </InputGroupAddon>
         </InputGroup>

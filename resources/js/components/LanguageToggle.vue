@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { router, usePage } from '@inertiajs/vue3';
+import { router } from '@inertiajs/vue3';
 import { Languages } from '@lucide/vue';
-import { computed, watch } from 'vue';
 import IconButton from '@/components/IconButton.vue';
 import {
     DropdownMenu,
@@ -10,18 +9,14 @@ import {
     DropdownMenuRadioItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { setTranslationLocale } from '@/lib/i18n';
+import { watchTranslationLocale } from '@/lib/i18n';
+import { useTranslations } from '@/composables/useTranslations';
 
-const page = usePage();
-const locale = computed(() => page.props.locale);
+const { locale, t } = useTranslations();
 
-watch(locale, setTranslationLocale, { immediate: true });
+watchTranslationLocale(locale);
 
 function switchLocale(nextLocale: 'en' | 'de') {
-    if (nextLocale === locale.value) {
-        return;
-    }
-
     const url = new URL(window.location.href);
     url.searchParams.set('lang', nextLocale);
 
@@ -37,10 +32,7 @@ function switchLocale(nextLocale: 'en' | 'de') {
     <DropdownMenu>
         <DropdownMenuTrigger as-child>
             <span>
-                <IconButton
-                    :label="locale === 'de' ? 'Sprache' : 'Language'"
-                    :icon="Languages"
-                />
+                <IconButton :label="t('Language')" :icon="Languages" />
             </span>
         </DropdownMenuTrigger>
 

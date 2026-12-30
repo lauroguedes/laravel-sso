@@ -80,6 +80,17 @@ test('the listing says whether its row actions may be used', function () {
             ->where('applications.data.0.can_manage', false));
 });
 
+test('invalid redirect URIs use the selected language and field name', function () {
+    $this->actingAs($this->admin)
+        ->withCookie('locale', 'de')
+        ->post(route('applications.store'), [
+            'name' => 'Reporting',
+            'type' => ApplicationType::Confidential->value,
+            'redirect_uris' => ['https://app.example.com/auth/callback#fragment'],
+        ])
+        ->assertSessionHasErrors(['redirect_uris.0' => 'Weiterleitungs-URI darf kein Fragment enthalten.']);
+});
+
 test('an untouched post-logout list is accepted as empty', function () {
     /*
      * The URI fields always render one blank input, so an untouched list

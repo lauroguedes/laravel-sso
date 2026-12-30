@@ -82,6 +82,14 @@ class HandleInertiaRequests extends Middleware
     private function branding(): array
     {
         $settings = $this->settings->all();
+        $links = $settings['documentation_links'];
+        if ($links === $this->settings->defaults()['documentation_links']) {
+            $links = array_map(fn (array $link): array => [
+                ...$link,
+                'label' => __($link['label']),
+            ], $links);
+        }
+
         $disk = Storage::disk('public');
         $url = fn (string $key): ?string => ($path = $this->settings->path($key)) === null
             ? null
@@ -93,7 +101,7 @@ class HandleInertiaRequests extends Middleware
             'sidebarVariant' => $settings['sidebar_variant'],
             'authLayout' => $settings['auth_layout'],
             'authBackground' => $url('auth_background'),
-            'documentationLinks' => $settings['documentation_links'],
+            'documentationLinks' => $links,
         ];
     }
 

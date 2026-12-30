@@ -32,12 +32,15 @@ import type {
     ApplicationTypeOption,
     ScopeOption,
 } from '@/types/administration';
+import { useTranslations } from '@/composables/useTranslations';
+
+const { t } = useTranslations();
 
 defineOptions({
     layout: {
         breadcrumbs: [
-            { title: 'Applications', href: index() },
-            { title: 'Add application', href: create() },
+            { title: 'Applications', translate: true, href: index() },
+            { title: 'Add application', translate: true, href: create() },
         ],
     },
 });
@@ -59,7 +62,7 @@ const scopeOptions = computed(() =>
     availableScopes.map((scope) => ({
         value: scope.id,
         label: scope.id,
-        description: scope.description,
+        description: t(scope.description),
     })),
 );
 
@@ -72,28 +75,28 @@ const steps = computed(() =>
     [
         {
             id: 'details',
-            title: 'Details',
-            description: 'Name and purpose',
+            title: t('Details'),
+            description: t('Name and purpose'),
             fields: ['name', 'description'],
         },
         {
             id: 'type',
-            title: 'Type',
-            description: 'How it authenticates',
+            title: t('Type'),
+            description: t('How it authenticates'),
             fields: ['type'],
         },
         currentType.value?.uses_redirect_uris
             ? {
                   id: 'uris',
-                  title: 'URIs',
-                  description: 'Where users are sent back',
+                  title: t('URIs'),
+                  description: t('Where users are sent back'),
                   fields: ['redirect_uris', 'post_logout_redirect_uris'],
               }
             : null,
         {
             id: 'scopes',
-            title: 'Scopes',
-            description: 'What it may request',
+            title: t('Scopes'),
+            description: t('What it may request'),
             fields: ['scopes'],
         },
     ].filter((step) => step !== null),
@@ -142,12 +145,16 @@ function revealFirstError(errors: Record<string, string>) {
 </script>
 
 <template>
-    <Head title="Add application" />
+    <Head :title="t('Add application')" />
 
     <div class="mx-auto w-full max-w-3xl px-4 py-8">
         <Heading
-            title="Add application"
-            description="Issue OAuth2 credentials so an application can authenticate users through this server"
+            :title="t('Add application')"
+            :description="
+                t(
+                    'Issue OAuth2 credentials so an application can authenticate users through this server',
+                )
+            "
         />
 
         <Form
@@ -202,16 +209,19 @@ function revealFirstError(errors: Record<string, string>) {
             -->
             <Card v-show="currentStepId === 'details'">
                 <CardHeader>
-                    <CardTitle>Details</CardTitle>
+                    <CardTitle>{{ t('Details') }}</CardTitle>
                     <CardDescription>
-                        The name is shown to users on the consent screen, so
-                        name it the way they would recognise it.
+                        {{
+                            t(
+                                'The name is shown to users on the consent screen, so name it the way they would recognise it.',
+                            )
+                        }}
                     </CardDescription>
                 </CardHeader>
 
                 <CardContent class="space-y-4">
                     <div class="grid gap-2">
-                        <Label for="name">Name</Label>
+                        <Label for="name">{{ t('Name') }}</Label>
                         <!--
                             Deliberately not "required": a step the reader has
                             moved past is hidden, and the browser refuses to
@@ -222,18 +232,18 @@ function revealFirstError(errors: Record<string, string>) {
                         <Input
                             id="name"
                             name="name"
-                            placeholder="Customer Portal"
+                            :placeholder="t('Customer Portal')"
                         />
                         <InputError :message="errors.name" />
                     </div>
 
                     <div class="grid gap-2">
-                        <Label for="description">Description</Label>
+                        <Label for="description">{{ t('Description') }}</Label>
                         <Textarea
                             id="description"
                             name="description"
                             rows="2"
-                            placeholder="What this application is for"
+                            :placeholder="t('What this application is for')"
                         />
                         <InputError :message="errors.description" />
                     </div>
@@ -242,10 +252,13 @@ function revealFirstError(errors: Record<string, string>) {
 
             <Card v-show="currentStepId === 'type'">
                 <CardHeader>
-                    <CardTitle>Application type</CardTitle>
+                    <CardTitle>{{ t('Application type') }}</CardTitle>
                     <CardDescription>
-                        This fixes the grant types and whether a client secret
-                        is issued. It cannot be changed later.
+                        {{
+                            t(
+                                'This fixes the grant types and whether a client secret is issued. It cannot be changed later.',
+                            )
+                        }}
                     </CardDescription>
                 </CardHeader>
 
@@ -268,10 +281,10 @@ function revealFirstError(errors: Record<string, string>) {
                         />
                         <div class="grid gap-0.5">
                             <span class="text-sm font-medium">
-                                {{ type.label }}
+                                {{ t(type.label) }}
                             </span>
                             <span class="text-muted-foreground text-sm">
-                                {{ type.description }}
+                                {{ t(type.description) }}
                             </span>
                         </div>
                     </label>
@@ -288,10 +301,13 @@ function revealFirstError(errors: Record<string, string>) {
             <template v-if="currentType?.uses_redirect_uris">
                 <Card v-show="currentStepId === 'uris'">
                     <CardHeader>
-                        <CardTitle>Redirect URIs</CardTitle>
+                        <CardTitle>{{ t('Redirect URIs') }}</CardTitle>
                         <CardDescription>
-                            Where the browser is sent back after the user has
-                            authenticated.
+                            {{
+                                t(
+                                    'Where the browser is sent back after the user has authenticated.',
+                                )
+                            }}
                         </CardDescription>
                     </CardHeader>
 
@@ -302,12 +318,15 @@ function revealFirstError(errors: Record<string, string>) {
 
                 <Card v-show="currentStepId === 'uris'">
                     <CardHeader>
-                        <CardTitle>Post-logout redirect URIs</CardTitle>
+                        <CardTitle>{{
+                            t('Post-logout redirect URIs')
+                        }}</CardTitle>
                         <CardDescription>
-                            Where the browser may be sent after signing out. A
-                            separate list from the redirect URIs above, which
-                            receive authorization codes. Leave empty to end the
-                            session without redirecting anywhere.
+                            {{
+                                t(
+                                    'Where the browser may be sent after signing out. A separate list from the redirect URIs above, which receive authorization codes. Leave empty to end the session without redirecting anywhere.',
+                                )
+                            }}
                         </CardDescription>
                     </CardHeader>
 
@@ -325,10 +344,13 @@ function revealFirstError(errors: Record<string, string>) {
 
             <Card v-show="currentStepId === 'scopes'">
                 <CardHeader>
-                    <CardTitle>Scopes</CardTitle>
+                    <CardTitle>{{ t('Scopes') }}</CardTitle>
                     <CardDescription>
-                        What this application is allowed to request. Anything
-                        not selected is dropped when a token is issued.
+                        {{
+                            t(
+                                'What this application is allowed to request. Anything not selected is dropped when a token is issued.',
+                            )
+                        }}
                     </CardDescription>
                 </CardHeader>
 
@@ -352,21 +374,21 @@ function revealFirstError(errors: Record<string, string>) {
                     :disabled="step === 1"
                     @click="step -= 1"
                 >
-                    Back
+                    {{ t('Back') }}
                 </Button>
 
                 <div class="flex items-center gap-3">
                     <Button variant="ghost" as-child>
-                        <Link :href="index()">Cancel</Link>
+                        <Link :href="index()">{{ t('Cancel') }}</Link>
                     </Button>
 
                     <Button v-if="!isLastStep" type="button" @click="step += 1">
-                        Next
+                        {{ t('Next') }}
                     </Button>
 
                     <Button v-else type="submit" :disabled="processing">
                         <Spinner v-if="processing" />
-                        Add application
+                        {{ t('Add application') }}
                     </Button>
                 </div>
             </div>

@@ -52,14 +52,13 @@ function deny() {
     <AuthLayout
         :title="consent.heading"
         preserve-content
-        :description="
-            consent.message ===
-            'This application is asking to use your account.'
-                ? t(consent.message)
-                : consent.message
-        "
+        :description="consent.message"
     >
-        <Head :title="`Authorize ${application.name}`" />
+        <Head
+            :title="
+                t('Authorize :application', { application: application.name })
+            "
+        />
 
         <ConsentCard
             :application-name="application.name"
