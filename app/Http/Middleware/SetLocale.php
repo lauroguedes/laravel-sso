@@ -28,7 +28,7 @@ class SetLocale
 
         $response = $next($request);
 
-        if ($request->cookie('locale') !== $locale) {
+        if (! $request->routeIs('locale.switch') && $request->cookie('locale') !== $locale) {
             $response->headers->setCookie(
                 cookie('locale', $locale, 60 * 24 * 365, '/', null, true, true, false, 'lax')
             );

@@ -75,6 +75,7 @@
             "Composer\\Config::disableProcessTimeout",
             "npm run check",
             "npm run types:check",
+            "npm run test:frontend",
             "@test"
         ],
         "types:check": [

@@ -8,6 +8,7 @@
         "dev": "vp dev",
         "check": "vp check",
         "check:fix": "vp check --fix",
+        "test:frontend": "node --test tests/Frontend/*.test.mjs",
         "types:check": "vue-tsc --noEmit"
     },
     "dependencies": {

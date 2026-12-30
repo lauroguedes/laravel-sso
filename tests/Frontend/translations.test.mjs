@@ -13,6 +13,8 @@ let Pagination;
 let RedirectUriFields;
 let PasskeyItem;
 let AuthLayout;
+let Register;
+let TwoFactorChallenge;
 let i18n;
 
 before(async () => {
@@ -37,6 +39,14 @@ before(async () => {
     ).default;
     AuthLayout = (
         await server.ssrLoadModule('/resources/js/layouts/AuthLayout.vue')
+    ).default;
+    Register = (
+        await server.ssrLoadModule('/resources/js/pages/auth/Register.vue')
+    ).default;
+    TwoFactorChallenge = (
+        await server.ssrLoadModule(
+            '/resources/js/pages/auth/TwoFactorChallenge.vue',
+        )
     ).default;
     i18n = await server.ssrLoadModule('/resources/js/lib/i18n.ts');
 });
@@ -143,96 +153,42 @@ void test('custom consent copy is marked as non-translatable', async () => {
     assert.match(html, /translate="no">[\s\n]*Rose/);
 });
 
-void test('DOM translation skips user content marked translate=no', () => {
-    class TestNode {
-        static TEXT_NODE = 3;
-
-        constructor(nodeType) {
-            this.nodeType = nodeType;
-            this.childNodes = [];
-            this.parentElement = null;
-            this.textContent = '';
-        }
-
-        append(child) {
-            child.parentElement = this;
-            this.childNodes.push(child);
-        }
-    }
-
-    class TestElement extends TestNode {
-        constructor(translate) {
-            super(1);
-            this.attributes = new Map(
-                translate === undefined ? [] : [['translate', translate]],
-            );
-        }
-
-        getAttribute(name) {
-            return this.attributes.get(name) ?? null;
-        }
-
-        setAttribute(name, value) {
-            this.attributes.set(name, value);
-        }
-
-        closest(selector) {
-            assert.equal(selector, '[translate="no"]');
-
-            for (
-                let element = this;
-                element instanceof TestElement;
-                element = element.parentElement
-            ) {
-                if (element.getAttribute('translate') === 'no') {
-                    return element;
-                }
-            }
-
-            return null;
-        }
-    }
-
-    const names = ['Node', 'Element', 'MutationObserver', 'document'];
-    const globals = new Map(
-        names.map((name) => [
-            name,
-            Object.getOwnPropertyDescriptor(globalThis, name),
-        ]),
-    );
-    const body = new TestElement();
-    const preserved = new TestElement('no');
-    const preservedText = new TestNode(3);
-    preservedText.textContent = 'Rose';
-    preserved.append(preservedText);
-    body.append(preserved);
-    const regular = new TestElement();
-    const regularText = new TestNode(3);
-    regularText.textContent = 'Rose';
-    regular.append(regularText);
-    body.append(regular);
-
-    globalThis.Node = TestNode;
-    globalThis.Element = TestElement;
-    globalThis.MutationObserver = class {
-        observe() {}
-    };
-    globalThis.document = {
-        body,
-        documentElement: { lang: 'de' },
-    };
+void test('locale synchronization only updates the document language', () => {
+    const previousDocument = globalThis.document;
+    globalThis.document = { documentElement: { lang: 'en' } };
 
     try {
-        i18n.initializeTranslations();
-        assert.equal(preservedText.textContent, 'Rose');
-        assert.equal(regularText.textContent, 'Rosa');
+        i18n.setTranslationLocale('de');
+        assert.equal(document.documentElement.lang, 'de');
+        i18n.setTranslationLocale('en');
+        assert.equal(document.documentElement.lang, 'en');
     } finally {
-        for (const [name, descriptor] of globals) {
-            if (descriptor) {
-                Object.defineProperty(globalThis, name, descriptor);
-            } else {
-                delete globalThis[name];
-            }
-        }
+        globalThis.document = previousDocument;
     }
+});
+
+void test('registration fields use explicit component translations', async () => {
+    const english = await render(
+        Register,
+        { passwordRules: '', submitUrl: '/register' },
+        'en',
+    );
+    const german = await render(
+        Register,
+        { passwordRules: '', submitUrl: '/register' },
+        'de',
+    );
+
+    assert.match(english, /Create account/);
+    assert.match(german, /Konto erstellen/);
+    assert.match(german, /Vollständiger Name/);
+    assert.match(german, /E-Mail-Adresse/);
+});
+
+void test('two-factor challenge uses explicit component translations', async () => {
+    const html = await render(TwoFactorChallenge, {}, 'de');
+
+    assert.match(html, /Zwei-Faktor-Authentifizierung/);
+    assert.match(html, /Weiter/);
+    assert.match(html, /Mit einem Wiederherstellungscode anmelden/);
 });
