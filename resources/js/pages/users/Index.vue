@@ -36,7 +36,7 @@ const { t } = useTranslations();
 
 defineOptions({
     layout: {
-        breadcrumbs: [{ title: "Users", translate: true, href: index() }],
+        breadcrumbs: [{ title: 'Users', translate: true, href: index() }],
     },
 });
 
@@ -49,17 +49,17 @@ const { users, filters, availableRoles } = defineProps<{
 
 const filterGroups = computed<FilterGroup[]>(() => [
     {
-        key: "status",
-        label: t("Status"),
+        key: 'status',
+        label: t('Status'),
         options: [
-            { value: "active", label: t("Active") },
-            { value: "disabled", label: t("Disabled") },
-            { value: "unverified", label: t("Unverified") },
+            { value: 'active', label: t('Active') },
+            { value: 'disabled', label: t('Disabled') },
+            { value: 'unverified', label: t('Unverified') },
         ],
     },
     {
-        key: "role",
-        label: t("Platform role"),
+        key: 'role',
+        label: t('Platform role'),
         options: availableRoles.map((role) => ({ value: role, label: role })),
     },
 ]);
@@ -68,18 +68,18 @@ const filterGroups = computed<FilterGroup[]>(() => [
 const currentUserId = computed(() => usePage().props.auth.user.id);
 
 const columns: DataTableColumn[] = [
-    { id: "status", header: "Status", alwaysVisible: true },
-    { id: "name", header: "Name", sortable: true, alwaysVisible: true },
-    { id: "roles", header: "Roles" },
-    { id: "last_login_at", header: "Last sign-in", sortable: true },
-    { id: "created_at", header: "Created", sortable: true },
-    { id: "actions", header: "", align: "right", alwaysVisible: true },
+    { id: 'status', header: 'Status', alwaysVisible: true },
+    { id: 'name', header: 'Name', sortable: true, alwaysVisible: true },
+    { id: 'roles', header: 'Roles' },
+    { id: 'last_login_at', header: 'Last sign-in', sortable: true },
+    { id: 'created_at', header: 'Created', sortable: true },
+    { id: 'actions', header: '', align: 'right', alwaysVisible: true },
 ];
 
 /** The user a confirmation is currently open for, and what it will do. */
 const pending = ref<{
     user: UserSummary;
-    action: "signOut" | "disable";
+    action: 'signOut' | 'disable';
 } | null>(null);
 
 const confirmation = computed(() => {
@@ -89,22 +89,22 @@ const confirmation = computed(() => {
 
     const { user, action } = pending.value;
 
-    return action === "signOut"
+    return action === 'signOut'
         ? {
-              title: t("Sign this user out everywhere?"),
+              title: t('Sign this user out everywhere?'),
               description: t(
-                  ":user will be signed out of this server and every application that holds a token for them.",
+                  ':user will be signed out of this server and every application that holds a token for them.',
                   { user: user.name },
               ),
-              label: t("Sign out everywhere"),
+              label: t('Sign out everywhere'),
           }
         : {
-              title: t("Disable this user?"),
+              title: t('Disable this user?'),
               description: t(
-                  ":user will be refused at sign-in, and every session and token they hold will be revoked.",
+                  ':user will be refused at sign-in, and every session and token they hold will be revoked.',
                   { user: user.name },
               ),
-              label: t("Disable user"),
+              label: t('Disable user'),
           };
 });
 
@@ -126,7 +126,7 @@ function confirm() {
 
     const { user, action } = pending.value;
 
-    if (action === "signOut") {
+    if (action === 'signOut') {
         router.delete(revokeSessions(user.id).url, { preserveScroll: true });
     } else {
         router.put(
@@ -162,7 +162,7 @@ const { search, sort, applySort, setFilter, goToPage } = useListingFilters(
             <Button as-child>
                 <Link :href="create()">
                     <Plus class="size-4" />
-                    {{ t("Add user") }}
+                    {{ t('Add user') }}
                 </Link>
             </Button>
         </div>
@@ -248,14 +248,14 @@ const { search, sort, applySort, setFilter, goToPage } = useListingFilters(
                         <DropdownMenuItem as-child>
                             <Link :href="edit(row.id)">
                                 <Eye class="size-4" />
-                                {{ t("View") }}
+                                {{ t('View') }}
                             </Link>
                         </DropdownMenuItem>
 
                         <DropdownMenuItem v-if="canManage" as-child>
                             <Link :href="edit(row.id)">
                                 <Pencil class="size-4" />
-                                {{ t("Edit") }}
+                                {{ t('Edit') }}
                             </Link>
                         </DropdownMenuItem>
 
@@ -268,7 +268,7 @@ const { search, sort, applySort, setFilter, goToPage } = useListingFilters(
                                 "
                             >
                                 <LogOut class="size-4" />
-                                {{ t("Sign out everywhere") }}
+                                {{ t('Sign out everywhere') }}
                             </DropdownMenuItem>
 
                             <DropdownMenuItem
@@ -279,7 +279,7 @@ const { search, sort, applySort, setFilter, goToPage } = useListingFilters(
                                 "
                             >
                                 <Ban class="size-4" />
-                                {{ t("Disable user") }}
+                                {{ t('Disable user') }}
                             </DropdownMenuItem>
                         </template>
                     </DropdownMenuContent>
