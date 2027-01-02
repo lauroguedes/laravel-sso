@@ -46,6 +46,16 @@ test('the consent screen describes each scope rather than naming it', function (
     ));
 });
 
+test('default scope descriptions are translated for the selected locale', function () {
+    authorizationRequest($this->user, $this->application, [
+        'scope' => 'openid email',
+        'lang' => 'de',
+    ])->assertInertia(fn ($page) => $page->where(
+        'scopes',
+        fn ($scopes) => collect($scopes)->firstWhere('id', 'email')['description'] === 'Auf Ihre E-Mail-Adresse zugreifen',
+    ));
+});
+
 test('approving issues an authorization code', function () {
     [$verifier, $challenge] = pkcePair();
 
@@ -177,12 +187,43 @@ describe('as worded on the Consent tab', function () {
                 ->where('consent.termsUrl', null));
     });
 
-    test('an application with no description gets a general message', function () {
-        $this->application->forceFill(['description' => null])->save();
-
-        authorizationRequest($this->user, $this->application)
-            ->assertInertia(fn ($page) => $page->where('consent.message', ConsentScreen::DEFAULT_MESSAGE));
+    test('the default heading is translated before naming the application', function () {
+        authorizationRequest($this->user, $this->application, ['lang' => 'de'])
+            ->assertInertia(fn ($page) => $page
+                ->where('consent.heading', 'Weiter zu Reporting')
+                ->where('consent.message', 'Company reporting'));
     });
+
+    test('custom wording stays unchanged in another language', function () {
+        app(Settings::class)->put([
+            'consent_heading' => 'Signed in',
+            'consent_message' => '{application} is run by IT.',
+            'consent_scope_descriptions' => ['email' => 'Signed in'],
+        ]);
+
+        $this->user->forceFill(['name' => 'Rose'])->save();
+
+        authorizationRequest($this->user, $this->application, [
+            'scope' => 'openid email',
+            'lang' => 'de',
+        ])
+            ->assertInertia(fn ($page) => $page
+                ->where('consent.heading', 'Signed in')
+                ->where('consent.message', 'Reporting is run by IT.')
+                ->where('scopes', fn ($scopes) => collect($scopes)->firstWhere('id', 'email')['description'] === 'Signed in')
+                ->where('auth.user.name', 'Rose'));
+    });
+
+    test('only the fallback consent message is translated', function (string $locale, ?string $description, string $expected) {
+        $this->application->forceFill(['description' => $description])->save();
+
+        authorizationRequest($this->user, $this->application, ['lang' => $locale])
+            ->assertInertia(fn ($page) => $page->where('consent.message', $expected));
+    })->with([
+        ['en', null, ConsentScreen::DEFAULT_MESSAGE],
+        ['de', null, 'Diese Anwendung möchte Ihr Konto verwenden.'],
+        ['de', ConsentScreen::DEFAULT_MESSAGE, ConsentScreen::DEFAULT_MESSAGE],
+    ]);
 
     test('an administrator\'s wording replaces the defaults', function () {
         app(Settings::class)->put([

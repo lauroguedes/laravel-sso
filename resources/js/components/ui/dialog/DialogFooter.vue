@@ -3,6 +3,9 @@ import type { HTMLAttributes } from "vue"
 import { DialogClose } from "reka-ui"
 import { cn } from "@/lib/utils"
 import { Button } from '@/components/ui/button'
+import { useTranslations } from "@/composables/useTranslations"
+
+const { t } = useTranslations()
 
 const props = withDefaults(defineProps<{
   class?: HTMLAttributes["class"]
@@ -20,7 +23,7 @@ const props = withDefaults(defineProps<{
     <slot />
     <DialogClose v-if="showCloseButton" as-child>
       <Button variant="outline">
-        Close
+        {{ t('Close') }}
       </Button>
     </DialogClose>
   </div>

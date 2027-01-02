@@ -9,6 +9,7 @@ import {
     DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import UserInfo from '@/components/UserInfo.vue';
+import { useTranslations } from '@/composables/useTranslations';
 import { logout } from '@/routes';
 import { edit } from '@/routes/profile';
 import type { User } from '@/types';
@@ -28,6 +29,7 @@ const handleLogout = () => {
  */
 const page = usePage();
 const canIntegrate = computed(() => page.props.can.viewApplications);
+const { t } = useTranslations();
 
 const emit = defineEmits<{ showDiscovery: [] }>();
 
@@ -48,13 +50,13 @@ defineProps<Props>();
             @select="emit('showDiscovery')"
         >
             <FolderGit2 class="mr-2 h-4 w-4" />
-            Discovery document
+            {{ t('Discovery document') }}
         </DropdownMenuItem>
 
         <DropdownMenuItem :as-child="true">
             <Link class="block w-full cursor-pointer" :href="edit()" prefetch>
                 <Settings class="mr-2 h-4 w-4" />
-                Settings
+                {{ t('Settings') }}
             </Link>
         </DropdownMenuItem>
     </DropdownMenuGroup>
@@ -75,7 +77,7 @@ defineProps<Props>();
             data-test="logout-button"
         >
             <LogOut class="text-destructive mr-2 h-4 w-4" />
-            Log out
+            {{ t('Log out') }}
         </Link>
     </DropdownMenuItem>
 </template>

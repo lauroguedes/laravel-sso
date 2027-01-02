@@ -10,10 +10,15 @@ import { index as audit } from '@/routes/audit';
 import { index as sessions } from '@/routes/sessions';
 import { index as users } from '@/routes/users';
 import type { AuditEntry, DashboardCounts } from '@/types/administration';
+import { useTranslations } from '@/composables/useTranslations';
+
+const { t } = useTranslations();
 
 defineOptions({
     layout: {
-        breadcrumbs: [{ title: 'Dashboard', href: dashboard() }],
+        breadcrumbs: [
+            { title: 'Dashboard', href: dashboard(), translate: true },
+        ],
     },
 });
 
@@ -32,12 +37,12 @@ const tiles = [
 </script>
 
 <template>
-    <Head title="Dashboard" />
+    <Head :title="t('Dashboard')" />
 
     <div class="mx-auto w-full max-w-5xl space-y-6 px-4 py-8">
         <Heading
-            title="Dashboard"
-            description="The current state of this Identity Provider"
+            :title="t('Dashboard')"
+            :description="t('The current state of this Identity Provider')"
         />
 
         <div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -48,7 +53,7 @@ const tiles = [
                 class="hover:bg-muted/50 rounded-xl border p-4 transition-colors"
             >
                 <div class="text-muted-foreground text-sm">
-                    {{ tile.label }}
+                    {{ t(tile.label) }}
                 </div>
                 <div class="mt-1 text-2xl font-semibold tabular-nums">
                     {{ tile.value }}
@@ -58,24 +63,29 @@ const tiles = [
 
         <div v-if="recent" class="grid gap-4 lg:grid-cols-2">
             <RecentActivityCard
-                title="Recent security activity"
+                :title="t('Recent security activity')"
                 :entries="recent.security"
-                causer-fallback="Not signed in"
+                :causer-fallback="t('Not signed in')"
                 show-address
             />
 
             <RecentActivityCard
-                title="Recent administration"
+                :title="t('Recent administration')"
                 :entries="recent.administration"
-                causer-fallback="System"
+                :causer-fallback="t('System')"
             />
         </div>
 
         <Card v-else>
             <CardContent class="text-muted-foreground py-6 text-sm">
-                Recent activity is shown to administrators who can read the
-                audit trail.
-                <Link :href="audit()" class="underline">View audit</Link>
+                {{
+                    t(
+                        'Recent activity is shown to administrators who can read the audit trail.',
+                    )
+                }}
+                <Link :href="audit()" class="underline">{{
+                    t('View audit')
+                }}</Link>
             </CardContent>
         </Card>
     </div>

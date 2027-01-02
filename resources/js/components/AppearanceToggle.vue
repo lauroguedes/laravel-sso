@@ -9,6 +9,9 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useAppearance } from '@/composables/useAppearance';
+import { useTranslations } from '@/composables/useTranslations';
+
+const { t } = useTranslations();
 
 /**
  * Switches between light, dark and following the system.
@@ -37,7 +40,7 @@ const current = computed(
         <DropdownMenuTrigger as-child>
             <span>
                 <IconButton
-                    :label="`Theme: ${current.label}`"
+                    :label="t('Theme: :theme', { theme: t(current.label) })"
                     :icon="current.icon"
                 />
             </span>
@@ -51,7 +54,7 @@ const current = computed(
                 @select="updateAppearance(option.value)"
             >
                 <component :is="option.icon" class="size-4" />
-                {{ option.label }}
+                {{ t(option.label) }}
             </DropdownMenuItem>
         </DropdownMenuContent>
     </DropdownMenu>

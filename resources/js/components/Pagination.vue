@@ -15,6 +15,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { useTranslations } from '@/composables/useTranslations';
 import type { Paginator } from '@/types/administration';
 
 /**
@@ -37,6 +38,7 @@ const emit = defineEmits<{
     'update:page': [number];
     'update:perPage': [number];
 }>();
+const { t } = useTranslations();
 
 /** Matches InterfaceOptions::PAGE_SIZES, which validates the request. */
 const options = [15, 25, 50, 100];
@@ -49,8 +51,13 @@ const options = [15, 25, 50, 100];
     >
         <div class="text-muted-foreground flex items-center gap-3 text-sm">
             <span>
-                Showing {{ paginator.from ?? 0 }}–{{ paginator.to ?? 0 }} of
-                {{ paginator.total }}
+                {{
+                    t('Showing :first–:last of :count', {
+                        first: paginator.from ?? 0,
+                        last: paginator.to ?? 0,
+                        count: paginator.total,
+                    })
+                }}
             </span>
 
             <Select
@@ -61,7 +68,7 @@ const options = [15, 25, 50, 100];
                 <SelectTrigger
                     size="sm"
                     class="gap-1 px-2"
-                    aria-label="Rows per page"
+                    :aria-label="t('Rows per page')"
                 >
                     <!-- The icon carries the meaning, so the options stay numbers. -->
                     <Rows3 class="text-muted-foreground size-4" />
@@ -83,6 +90,7 @@ const options = [15, 25, 50, 100];
         <PaginationRoot
             v-if="paginator.last_page > 1"
             v-slot="{ page: current }"
+            :aria-label="t('Pagination')"
             :page="paginator.current_page"
             :total="paginator.total"
             :items-per-page="paginator.per_page"
@@ -92,7 +100,10 @@ const options = [15, 25, 50, 100];
             @update:page="(target: number) => emit('update:page', target)"
         >
             <PaginationContent v-slot="{ items }">
-                <PaginationPrevious size="icon" aria-label="Previous page">
+                <PaginationPrevious
+                    size="icon"
+                    :aria-label="t('Previous page')"
+                >
                     <ChevronLeft />
                 </PaginationPrevious>
 
@@ -100,6 +111,7 @@ const options = [15, 25, 50, 100];
                     <PaginationItem
                         v-if="item.type === 'page'"
                         :value="item.value"
+                        :aria-label="t('Page :number', { number: item.value })"
                         :is-active="item.value === current"
                     >
                         {{ item.value }}
@@ -108,7 +120,7 @@ const options = [15, 25, 50, 100];
                     <PaginationEllipsis v-else :index="index" />
                 </template>
 
-                <PaginationNext size="icon" aria-label="Next page">
+                <PaginationNext size="icon" :aria-label="t('Next page')">
                     <ChevronRight />
                 </PaginationNext>
             </PaginationContent>

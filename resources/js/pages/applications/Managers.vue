@@ -31,6 +31,9 @@ import type {
     Paginator,
     UserCandidate,
 } from '@/types/administration';
+import { useTranslations } from '@/composables/useTranslations';
+
+const { t } = useTranslations();
 
 /**
  * Who looks after this application.
@@ -42,7 +45,9 @@ import type {
  */
 defineOptions({
     layout: {
-        breadcrumbs: [{ title: 'Applications', href: index() }],
+        breadcrumbs: [
+            { title: 'Applications', translate: true, href: index() },
+        ],
     },
 });
 
@@ -101,22 +106,29 @@ function remove(manager: Manager) {
 </script>
 
 <template>
-    <Head :title="`${application.name} managers`" />
+    <Head
+        :title="t(':application managers', { application: application.name })"
+    />
 
     <ApplicationLayout
         :application="application"
         :sections="sections"
-        description="Who may configure this application, rotate its secret and read its history"
+        :description="
+            t(
+                'Who may configure this application, rotate its secret and read its history',
+            )
+        "
         :can-manage="canManageApplication"
     >
         <Card>
             <CardHeader>
-                <CardTitle>Managers</CardTitle>
+                <CardTitle>{{ t('Managers') }}</CardTitle>
                 <CardDescription>
-                    A manager can edit this application, rotate its client
-                    secret, define the roles its tokens carry, and read its
-                    audit trail. They cannot enable or disable it, decide who
-                    may sign in to it, or see any other application.
+                    {{
+                        t(
+                            'A manager can edit this application, rotate its client secret, define the roles its tokens carry, and read its audit trail. They cannot enable or disable it, decide who may sign in to it, or see any other application.',
+                        )
+                    }}
                 </CardDescription>
             </CardHeader>
 
@@ -127,15 +139,17 @@ function remove(manager: Manager) {
                     :row-key="(manager) => manager.id"
                     :empty="
                         managerFilters.search
-                            ? 'No manager matches this search.'
-                            : 'Nobody looks after this application yet. An administrator maintains it until somebody is assigned.'
+                            ? t('No manager matches this search.')
+                            : t(
+                                  'Nobody looks after this application yet. An administrator maintains it until somebody is assigned.',
+                              )
                     "
                 >
                     <template #toolbar>
                         <SearchInput
                             v-model="managerSearch"
-                            placeholder="Search by name or email"
-                            label="Search managers"
+                            :placeholder="t('Search by name or email')"
+                            :label="t('Search managers')"
                         />
                     </template>
 
@@ -143,7 +157,7 @@ function remove(manager: Manager) {
                         <div class="flex items-center gap-2 font-medium">
                             {{ row.name }}
                             <Badge v-if="row.disabled" variant="destructive">
-                                Disabled
+                                {{ t('Disabled') }}
                             </Badge>
                         </div>
                         <div class="text-muted-foreground truncate text-sm">
@@ -153,15 +167,27 @@ function remove(manager: Manager) {
 
                     <template #cell-actions="{ row }">
                         <DangerousAction
-                            title="Remove this manager?"
-                            :description="`${row.name} will lose the ability to configure ${application.name}. Their access to sign in, if they have any, is unaffected.`"
-                            confirm-label="Remove manager"
+                            :title="t('Remove this manager?')"
+                            :description="
+                                t(
+                                    ':name will lose the ability to configure :application. Their access to sign in, if they have any, is unaffected.',
+                                    {
+                                        name: row.name,
+                                        application: application.name,
+                                    },
+                                )
+                            "
+                            :confirm-label="t('Remove manager')"
                             @confirm="remove(row)"
                         >
                             <Button
                                 variant="ghost"
                                 size="icon"
-                                :aria-label="`Remove ${row.name} as a manager`"
+                                :aria-label="
+                                    t('Remove :name as a manager', {
+                                        name: row.name,
+                                    })
+                                "
                             >
                                 <X class="size-4" />
                             </Button>
@@ -183,12 +209,20 @@ function remove(manager: Manager) {
 
         <CandidatePicker
             v-model:search="candidateSearch"
-            title="Add a manager"
-            description="Only people holding the Developer role can be assigned: without it the assignment would grant them nothing."
-            search-label="Search developers to assign"
-            action="Assign"
+            :title="t('Add a manager')"
+            :description="
+                t(
+                    'Only people holding the Developer role can be assigned: without it the assignment would grant them nothing.',
+                )
+            "
+            :search-label="t('Search developers to assign')"
+            :action="t('Assign')"
             :candidates="candidates"
-            empty="No developer matches this search, or everyone matching already looks after this application."
+            :empty="
+                t(
+                    'No developer matches this search, or everyone matching already looks after this application.',
+                )
+            "
             @select="assign"
             @update:page="goToCandidatesPage"
             @update:per-page="(size) => filterCandidates('per_page', size)"

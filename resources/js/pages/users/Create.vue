@@ -18,12 +18,15 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { create, index, store } from '@/routes/users';
+import { useTranslations } from '@/composables/useTranslations';
+
+const { t } = useTranslations();
 
 defineOptions({
     layout: {
         breadcrumbs: [
-            { title: 'Users', href: index() },
-            { title: 'Add user', href: create() },
+            { title: 'Users', translate: true, href: index() },
+            { title: 'Add user', translate: true, href: create() },
         ],
     },
 });
@@ -38,12 +41,16 @@ const roleOptions = computed(() =>
 </script>
 
 <template>
-    <Head title="Add user" />
+    <Head :title="t('Add user')" />
 
     <div class="mx-auto w-full max-w-5xl px-4 py-6">
         <Heading
-            title="Add user"
-            description="Create an account that can authenticate through this Identity Provider"
+            :title="t('Add user')"
+            :description="
+                t(
+                    'Create an account that can authenticate through this Identity Provider',
+                )
+            "
         />
 
         <Form
@@ -53,12 +60,12 @@ const roleOptions = computed(() =>
         >
             <Card>
                 <CardHeader>
-                    <CardTitle>Details</CardTitle>
+                    <CardTitle>{{ t('Details') }}</CardTitle>
                 </CardHeader>
 
                 <CardContent class="space-y-4">
                     <div class="grid gap-2">
-                        <Label for="name">Name</Label>
+                        <Label for="name">{{ t('Name') }}</Label>
                         <Input
                             id="name"
                             name="name"
@@ -69,7 +76,7 @@ const roleOptions = computed(() =>
                     </div>
 
                     <div class="grid gap-2">
-                        <Label for="email">Email address</Label>
+                        <Label for="email">{{ t('Email address') }}</Label>
                         <Input
                             id="email"
                             name="email"
@@ -88,11 +95,14 @@ const roleOptions = computed(() =>
                         />
                         <div class="grid gap-1">
                             <Label for="email_verified" class="font-normal">
-                                Mark this address as already verified
+                                {{ t('Mark this address as already verified') }}
                             </Label>
                             <p class="text-muted-foreground text-sm">
-                                Leave unchecked to require the user to confirm
-                                their address before signing in.
+                                {{
+                                    t(
+                                        'Leave unchecked to require the user to confirm their address before signing in.',
+                                    )
+                                }}
                             </p>
                         </div>
                     </div>
@@ -101,16 +111,19 @@ const roleOptions = computed(() =>
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Password</CardTitle>
+                    <CardTitle>{{ t('Password') }}</CardTitle>
                     <CardDescription>
-                        Share this with the user over a trusted channel. They
-                        can change it once signed in.
+                        {{
+                            t(
+                                'Share this with the user over a trusted channel. They can change it once signed in.',
+                            )
+                        }}
                     </CardDescription>
                 </CardHeader>
 
                 <CardContent class="space-y-4">
                     <div class="grid gap-2">
-                        <Label for="password">Password</Label>
+                        <Label for="password">{{ t('Password') }}</Label>
                         <PasswordInput
                             id="password"
                             name="password"
@@ -121,9 +134,9 @@ const roleOptions = computed(() =>
                     </div>
 
                     <div class="grid gap-2">
-                        <Label for="password_confirmation"
-                            >Confirm password</Label
-                        >
+                        <Label for="password_confirmation">{{
+                            t('Confirm password')
+                        }}</Label>
                         <PasswordInput
                             id="password_confirmation"
                             name="password_confirmation"
@@ -137,10 +150,13 @@ const roleOptions = computed(() =>
 
             <Card v-if="availableRoles.length > 0" class="lg:col-span-2">
                 <CardHeader>
-                    <CardTitle>Platform roles</CardTitle>
+                    <CardTitle>{{ t('Platform roles') }}</CardTitle>
                     <CardDescription>
-                        These grant access to this administration console. They
-                        are separate from any role inside an application.
+                        {{
+                            t(
+                                'These grant access to this administration console. They are separate from any role inside an application.',
+                            )
+                        }}
                     </CardDescription>
                 </CardHeader>
 
@@ -158,11 +174,11 @@ const roleOptions = computed(() =>
             <div class="flex items-center gap-3 lg:col-span-2">
                 <Button type="submit" :disabled="processing">
                     <Spinner v-if="processing" />
-                    Create user
+                    {{ t('Create user') }}
                 </Button>
 
                 <Button variant="ghost" as-child>
-                    <Link :href="index()">Cancel</Link>
+                    <Link :href="index()">{{ t('Cancel') }}</Link>
                 </Button>
             </div>
         </Form>

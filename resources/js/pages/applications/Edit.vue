@@ -20,10 +20,15 @@ import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import { index, show, update } from '@/routes/applications';
 import type { ApplicationDetail, ScopeOption } from '@/types/administration';
+import { useTranslations } from '@/composables/useTranslations';
+
+const { t } = useTranslations();
 
 defineOptions({
     layout: {
-        breadcrumbs: [{ title: 'Applications', href: index() }],
+        breadcrumbs: [
+            { title: 'Applications', translate: true, href: index() },
+        ],
     },
 });
 
@@ -36,18 +41,18 @@ const scopeOptions = computed(() =>
     availableScopes.map((scope) => ({
         value: scope.id,
         label: scope.id,
-        description: scope.description,
+        description: t(scope.description),
     })),
 );
 </script>
 
 <template>
-    <Head :title="`Edit ${application.name}`" />
+    <Head :title="t('Edit :application', { application: application.name })" />
 
     <div class="mx-auto w-full max-w-5xl px-4 py-6">
         <Heading
-            :title="`Edit ${application.name}`"
-            :description="application.type_label"
+            :title="t('Edit :application', { application: application.name })"
+            :description="t(application.type_label)"
         />
 
         <Form
@@ -57,12 +62,12 @@ const scopeOptions = computed(() =>
         >
             <Card>
                 <CardHeader>
-                    <CardTitle>General</CardTitle>
+                    <CardTitle>{{ t('General') }}</CardTitle>
                 </CardHeader>
 
                 <CardContent class="space-y-4">
                     <div class="grid gap-2">
-                        <Label for="name">Name</Label>
+                        <Label for="name">{{ t('Name') }}</Label>
                         <Input
                             id="name"
                             name="name"
@@ -73,7 +78,7 @@ const scopeOptions = computed(() =>
                     </div>
 
                     <div class="grid gap-2">
-                        <Label for="description">Description</Label>
+                        <Label for="description">{{ t('Description') }}</Label>
                         <Textarea
                             id="description"
                             name="description"
@@ -87,10 +92,13 @@ const scopeOptions = computed(() =>
 
             <Card v-if="application.uses_redirect_uris">
                 <CardHeader>
-                    <CardTitle>Redirect URIs</CardTitle>
+                    <CardTitle>{{ t('Redirect URIs') }}</CardTitle>
                     <CardDescription>
-                        Where the browser is sent back after the user has
-                        authenticated.
+                        {{
+                            t(
+                                'Where the browser is sent back after the user has authenticated.',
+                            )
+                        }}
                     </CardDescription>
                 </CardHeader>
 
@@ -104,12 +112,13 @@ const scopeOptions = computed(() =>
 
             <Card v-if="application.uses_redirect_uris">
                 <CardHeader>
-                    <CardTitle>Post-logout redirect URIs</CardTitle>
+                    <CardTitle>{{ t('Post-logout redirect URIs') }}</CardTitle>
                     <CardDescription>
-                        Where the browser may be sent after signing out. A
-                        separate list from the redirect URIs above, which
-                        receive authorization codes. Leave empty to end the
-                        session without redirecting anywhere.
+                        {{
+                            t(
+                                'Where the browser may be sent after signing out. A separate list from the redirect URIs above, which receive authorization codes. Leave empty to end the session without redirecting anywhere.',
+                            )
+                        }}
                     </CardDescription>
                 </CardHeader>
 
@@ -126,9 +135,9 @@ const scopeOptions = computed(() =>
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Scopes</CardTitle>
+                    <CardTitle>{{ t('Scopes') }}</CardTitle>
                     <CardDescription>
-                        What this application is allowed to request.
+                        {{ t('What this application is allowed to request.') }}
                     </CardDescription>
                 </CardHeader>
 
@@ -146,14 +155,18 @@ const scopeOptions = computed(() =>
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Who may sign in</CardTitle>
+                    <CardTitle>{{ t('Who may sign in') }}</CardTitle>
                 </CardHeader>
 
                 <CardContent>
                     <SwitchField
                         name="restricts_access"
-                        label="Restrict to users with access"
-                        description="Only users granted access on the Access page may sign in. Leave off to admit anyone with an account on this server."
+                        :label="t('Restrict to users with access')"
+                        :description="
+                            t(
+                                'Only users granted access on the Access page may sign in. Leave off to admit anyone with an account on this server.',
+                            )
+                        "
                         :default-value="application.restricts_access"
                         :errors="errors"
                     />
@@ -162,14 +175,18 @@ const scopeOptions = computed(() =>
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Consent</CardTitle>
+                    <CardTitle>{{ t('Consent') }}</CardTitle>
                 </CardHeader>
 
                 <CardContent>
                     <SwitchField
                         name="skips_authorization"
-                        label="Skip the consent screen"
-                        description="Users will not be asked to approve this application. Only enable this for applications you own."
+                        :label="t('Skip the consent screen')"
+                        :description="
+                            t(
+                                'Users will not be asked to approve this application. Only enable this for applications you own.',
+                            )
+                        "
                         :default-value="application.skips_authorization"
                         :errors="errors"
                     />
@@ -179,11 +196,11 @@ const scopeOptions = computed(() =>
             <div class="flex items-center gap-3 lg:col-span-2">
                 <Button type="submit" :disabled="processing">
                     <Spinner v-if="processing" />
-                    Save changes
+                    {{ t('Save changes') }}
                 </Button>
 
                 <Button variant="ghost" as-child>
-                    <Link :href="show(application.id)">Cancel</Link>
+                    <Link :href="show(application.id)">{{ t('Cancel') }}</Link>
                 </Button>
             </div>
         </Form>

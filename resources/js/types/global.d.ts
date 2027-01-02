@@ -17,6 +17,8 @@ declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
             auth: Auth;
+            locale: 'en' | 'de';
+            translations: Record<string, string>;
             sidebarOpen: boolean;
             sso: { discoveryUrl: string };
             branding: {

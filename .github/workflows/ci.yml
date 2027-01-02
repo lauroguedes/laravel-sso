@@ -1,207 +1,210 @@
 name: ci
 
 on:
-  push:
-    branches:
-      - main
-  pull_request:
+    push:
+        branches:
+            - main
+    pull_request:
 
 permissions:
-  contents: read
+    contents: read
 
 # A newer push supersedes an older one on the same ref. The default branch is
 # exempt, so a deployment is never cancelled half way.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+    group: ci-${{ github.ref }}
+    cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
-  ci:
-    name: checks
-    runs-on: ubuntu-latest
+    ci:
+        name: checks
+        runs-on: ubuntu-latest
 
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
 
-      - name: Setup PHP
-        uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
-        with:
-          php-version: '8.5'
-          tools: composer:v2
-          coverage: none
+            - name: Setup PHP
+              uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
+              with:
+                  php-version: '8.5'
+                  tools: composer:v2
+                  coverage: none
 
-      - name: Setup Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with:
-          node-version: '22'
-          cache: npm
+            - name: Setup Node
+              uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+              with:
+                  node-version: '22'
+                  cache: npm
 
-      - name: Cache Composer packages
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: vendor
-          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
-          restore-keys: composer-${{ runner.os }}-
+            - name: Cache Composer packages
+              uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+              with:
+                  path: vendor
+                  key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+                  restore-keys: composer-${{ runner.os }}-
 
-      - name: Setup Application
-        run: composer setup
+            - name: Setup Application
+              run: composer setup
 
-      # Formatting, lint, front-end types, Pint, PHPStan and the test suite.
-      - name: Run CI Checks
-        run: composer ci:check
+            - name: Install Chromium for browser tests
+              run: npx playwright install --with-deps --only-shell chromium
 
-  databases:
-    name: tests on ${{ matrix.database }}
-    runs-on: ubuntu-latest
+            # Formatting, lint, front-end types, Pint, PHPStan and the test suite.
+            - name: Run CI Checks
+              run: composer ci:check
 
-    # The main job runs on SQLite, which never enforces a column's type and
-    # ignores letter case in a LIKE. This runs the suite on MySQL and PostgreSQL.
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - database: MySQL
-            connection: mysql
-            image: mysql:8.0
-            port: 3306
-            username: root
-            password: ''
-            health: --health-cmd="mysqladmin ping -h 127.0.0.1" --health-interval=5s --health-timeout=5s --health-retries=20
-          - database: PostgreSQL
-            connection: pgsql
-            image: postgres:17
-            port: 5432
-            username: postgres
-            password: postgres
-            health: --health-cmd="pg_isready -U postgres" --health-interval=2s --health-timeout=5s --health-retries=20
+    databases:
+        name: tests on ${{ matrix.database }}
+        runs-on: ubuntu-latest
 
-    # One database per run, chosen by the matrix. Each image ignores the
-    # other's variables.
-    services:
-      database:
-        image: ${{ matrix.image }}
+        # The main job runs on SQLite, which never enforces a column's type and
+        # ignores letter case in a LIKE. This runs the suite on MySQL and PostgreSQL.
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - database: MySQL
+                      connection: mysql
+                      image: mysql:8.0
+                      port: 3306
+                      username: root
+                      password: ''
+                      health: --health-cmd="mysqladmin ping -h 127.0.0.1" --health-interval=5s --health-timeout=5s --health-retries=20
+                    - database: PostgreSQL
+                      connection: pgsql
+                      image: postgres:17
+                      port: 5432
+                      username: postgres
+                      password: postgres
+                      health: --health-cmd="pg_isready -U postgres" --health-interval=2s --health-timeout=5s --health-retries=20
+
+        # One database per run, chosen by the matrix. Each image ignores the
+        # other's variables.
+        services:
+            database:
+                image: ${{ matrix.image }}
+                env:
+                    MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+                    MYSQL_DATABASE: laravel_sso
+                    POSTGRES_PASSWORD: postgres
+                    POSTGRES_DB: laravel_sso
+                ports:
+                    - '${{ matrix.port }}:${{ matrix.port }}'
+                options: ${{ matrix.health }}
+
         env:
-          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
-          MYSQL_DATABASE: laravel_sso
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: laravel_sso
-        ports:
-          - '${{ matrix.port }}:${{ matrix.port }}'
-        options: ${{ matrix.health }}
+            DB_CONNECTION: ${{ matrix.connection }}
+            DB_HOST: 127.0.0.1
+            DB_DATABASE: laravel_sso
+            DB_USERNAME: ${{ matrix.username }}
+            DB_PASSWORD: ${{ matrix.password }}
 
-    env:
-      DB_CONNECTION: ${{ matrix.connection }}
-      DB_HOST: 127.0.0.1
-      DB_DATABASE: laravel_sso
-      DB_USERNAME: ${{ matrix.username }}
-      DB_PASSWORD: ${{ matrix.password }}
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
 
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+            - name: Setup PHP
+              uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
+              with:
+                  php-version: '8.5'
+                  extensions: pdo_pgsql
+                  tools: composer:v2
+                  coverage: none
 
-      - name: Setup PHP
-        uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
-        with:
-          php-version: '8.5'
-          extensions: pdo_pgsql
-          tools: composer:v2
-          coverage: none
+            - name: Setup Node
+              uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+              with:
+                  node-version: '22'
+                  cache: npm
 
-      - name: Setup Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with:
-          node-version: '22'
-          cache: npm
+            # Restore only: the main job saves this cache.
+            - name: Restore Composer packages
+              uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+              with:
+                  path: vendor
+                  key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+                  restore-keys: composer-${{ runner.os }}-
 
-      # Restore only: the main job saves this cache.
-      - name: Restore Composer packages
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: vendor
-          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
-          restore-keys: composer-${{ runner.os }}-
+            - name: Setup Application
+              run: composer setup
 
-      - name: Setup Application
-        run: composer setup
+            - name: Run the test suite
+              run: php artisan test
 
-      - name: Run the test suite
-        run: php artisan test
+    server:
+        name: installs without dev packages
+        runs-on: ubuntu-latest
 
-  server:
-    name: installs without dev packages
-    runs-on: ubuntu-latest
-
-    # A server runs `composer install --no-dev`, which leaves out Faker and so
-    # the fake() helper. The suite always has them, so this runs what a server
-    # runs with production packages only.
-    env:
-      DEMO_MODE: 'true'
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Setup PHP
-        uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
-        with:
-          php-version: '8.5'
-          tools: composer:v2
-          coverage: none
-
-      # Restore only, since what this job leaves in vendor has no dev packages.
-      - name: Restore Composer packages
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: vendor
-          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
-          restore-keys: composer-${{ runner.os }}-
-
-      - name: Install without dev packages
-        run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
-
-      - name: Install, cache and reset the demo
-        run: |
-          cp .env.example .env
-          php artisan key:generate --no-interaction
-          touch database/database.sqlite
-          php artisan sso:install --no-interaction
-          php artisan optimize
-          php artisan demo:doctor
-          php artisan demo:reset --force
-
-  deploy:
-    name: deploy
-    needs: [ci, databases, server]
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    runs-on: ubuntu-latest
-    # Nothing here is checked out or built: the server pulls and builds for
-    # itself. This only tells it that a green commit is ready.
-    steps:
-      - name: Trigger the deployment
+        # A server runs `composer install --no-dev`, which leaves out Faker and so
+        # the fake() helper. The suite always has them, so this runs what a server
+        # runs with production packages only.
         env:
-          WEBHOOK: ${{ secrets.FORGE_DEPLOY_WEBHOOK }}
-        run: |
-          if [ -z "$WEBHOOK" ]; then
-            echo "No FORGE_DEPLOY_WEBHOOK secret is set, so there is nothing to deploy to."
-            echo "Add the deploy hook URL from the site's Deployments settings in Forge."
-            exit 0
-          fi
+            DEMO_MODE: 'true'
 
-          # Forge deploys the site's configured branch. These parameters label
-          # the deployment in Forge's history, and forge_deploy_branch makes
-          # Forge ignore the request unless it names that branch.
-          echo "Requesting a deployment of ${GITHUB_SHA::7}."
-          curl -fsS -G -o /dev/null \
-            --data-urlencode "forge_deploy_branch=${GITHUB_REF_NAME}" \
-            --data-urlencode "forge_deploy_commit=${GITHUB_SHA}" \
-            --data-urlencode "forge_deploy_author=${GITHUB_ACTOR}" \
-            "$WEBHOOK"
-          echo "Deployment requested."
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - name: Setup PHP
+              uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
+              with:
+                  php-version: '8.5'
+                  tools: composer:v2
+                  coverage: none
+
+            # Restore only, since what this job leaves in vendor has no dev packages.
+            - name: Restore Composer packages
+              uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+              with:
+                  path: vendor
+                  key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+                  restore-keys: composer-${{ runner.os }}-
+
+            - name: Install without dev packages
+              run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+
+            - name: Install, cache and reset the demo
+              run: |
+                  cp .env.example .env
+                  php artisan key:generate --no-interaction
+                  touch database/database.sqlite
+                  php artisan sso:install --no-interaction
+                  php artisan optimize
+                  php artisan demo:doctor
+                  php artisan demo:reset --force
+
+    deploy:
+        name: deploy
+        needs: [ci, databases, server]
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        runs-on: ubuntu-latest
+        # Nothing here is checked out or built: the server pulls and builds for
+        # itself. This only tells it that a green commit is ready.
+        steps:
+            - name: Trigger the deployment
+              env:
+                  WEBHOOK: ${{ secrets.FORGE_DEPLOY_WEBHOOK }}
+              run: |
+                  if [ -z "$WEBHOOK" ]; then
+                    echo "No FORGE_DEPLOY_WEBHOOK secret is set, so there is nothing to deploy to."
+                    echo "Add the deploy hook URL from the site's Deployments settings in Forge."
+                    exit 0
+                  fi
+
+                  # Forge deploys the site's configured branch. These parameters label
+                  # the deployment in Forge's history, and forge_deploy_branch makes
+                  # Forge ignore the request unless it names that branch.
+                  echo "Requesting a deployment of ${GITHUB_SHA::7}."
+                  curl -fsS -G -o /dev/null \
+                    --data-urlencode "forge_deploy_branch=${GITHUB_REF_NAME}" \
+                    --data-urlencode "forge_deploy_commit=${GITHUB_SHA}" \
+                    --data-urlencode "forge_deploy_author=${GITHUB_ACTOR}" \
+                    "$WEBHOOK"
+                  echo "Deployment requested."

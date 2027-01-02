@@ -22,12 +22,6 @@ const SCALE: { seconds: number; one: string; many: string }[] = [
     { seconds: 1, one: 'sec', many: 'sec' },
 ];
 
-const count = (total: number, step: (typeof SCALE)[number]): string => {
-    const whole = Math.floor(total / step.seconds);
-
-    return `${whole} ${whole === 1 ? step.one : step.many}`;
-};
-
 /**
  * What a duration comes to, in the largest unit that fits.
  *
@@ -37,10 +31,12 @@ const count = (total: number, step: (typeof SCALE)[number]): string => {
  *
  * @param value  the number in the field
  * @param unit   what that field counts
+ * @param t      localizes the displayed unit without changing its value
  */
 export function humanizeDuration(
     value: number,
     unit: DurationUnit,
+    t: (message: string) => string,
 ): string | null {
     const total = Math.round(value * SECONDS_PER[unit]);
 
@@ -58,6 +54,11 @@ export function humanizeDuration(
     const rest = SCALE.find(
         (candidate, index) => index > step && remainder >= candidate.seconds,
     );
+
+    const count = (seconds: number, scale: (typeof SCALE)[number]): string => {
+        const whole = Math.floor(seconds / scale.seconds);
+        return `${whole} ${t(whole === 1 ? scale.one : scale.many)}`;
+    };
 
     return rest === undefined
         ? count(total, SCALE[step])

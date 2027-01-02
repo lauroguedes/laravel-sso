@@ -8,6 +8,9 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 import type { ApplicationSummary } from '@/types/administration';
+import { useTranslations } from '@/composables/useTranslations';
+
+const { t } = useTranslations();
 
 /**
  * An application's kind, as a colour.
@@ -40,10 +43,12 @@ const tone = computed(
     <TooltipProvider :delay-duration="150">
         <Tooltip>
             <TooltipTrigger as-child>
-                <Badge variant="outline" :class="tone">{{ label }}</Badge>
+                <Badge variant="outline" :class="tone">{{ t(label) }}</Badge>
             </TooltipTrigger>
 
-            <TooltipContent class="max-w-xs">{{ description }}</TooltipContent>
+            <TooltipContent class="max-w-xs">{{
+                t(description)
+            }}</TooltipContent>
         </Tooltip>
     </TooltipProvider>
 </template>

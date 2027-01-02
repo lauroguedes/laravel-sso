@@ -8,6 +8,8 @@
         "dev": "vp dev",
         "check": "vp check",
         "check:fix": "vp check --fix",
+        "test:browser": "playwright test",
+        "test:frontend": "node --test tests/Frontend/*.test.mjs",
         "types:check": "vue-tsc --noEmit"
     },
     "dependencies": {
@@ -34,6 +36,7 @@
         "@types/node": "^22.13.5",
         "@vitejs/plugin-vue": "^6.0.0",
         "concurrently": "^10.0.3",
+        "playwright": "^1.66.1",
         "typescript": "^5.2.2",
         "vite": "^8.0.0",
         "vite-plus": "0.3.0",

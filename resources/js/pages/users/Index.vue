@@ -30,10 +30,13 @@ import type {
     Paginator,
     UserSummary,
 } from '@/types/administration';
+import { useTranslations } from '@/composables/useTranslations';
+
+const { t } = useTranslations();
 
 defineOptions({
     layout: {
-        breadcrumbs: [{ title: 'Users', href: index() }],
+        breadcrumbs: [{ title: 'Users', translate: true, href: index() }],
     },
 });
 
@@ -47,16 +50,16 @@ const { users, filters, availableRoles } = defineProps<{
 const filterGroups = computed<FilterGroup[]>(() => [
     {
         key: 'status',
-        label: 'Status',
+        label: t('Status'),
         options: [
-            { value: 'active', label: 'Active' },
-            { value: 'disabled', label: 'Disabled' },
-            { value: 'unverified', label: 'Unverified' },
+            { value: 'active', label: t('Active') },
+            { value: 'disabled', label: t('Disabled') },
+            { value: 'unverified', label: t('Unverified') },
         ],
     },
     {
         key: 'role',
-        label: 'Platform role',
+        label: t('Platform role'),
         options: availableRoles.map((role) => ({ value: role, label: role })),
     },
 ]);
@@ -88,14 +91,20 @@ const confirmation = computed(() => {
 
     return action === 'signOut'
         ? {
-              title: 'Sign this user out everywhere?',
-              description: `${user.name} will be signed out of this server and every application that holds a token for them.`,
-              label: 'Sign out everywhere',
+              title: t('Sign this user out everywhere?'),
+              description: t(
+                  ':user will be signed out of this server and every application that holds a token for them.',
+                  { user: user.name },
+              ),
+              label: t('Sign out everywhere'),
           }
         : {
-              title: 'Disable this user?',
-              description: `${user.name} will be refused at sign-in, and every session and token they hold will be revoked.`,
-              label: 'Disable user',
+              title: t('Disable this user?'),
+              description: t(
+                  ':user will be refused at sign-in, and every session and token they hold will be revoked.',
+                  { user: user.name },
+              ),
+              label: t('Disable user'),
           };
 });
 
@@ -137,19 +146,23 @@ const { search, sort, applySort, setFilter, goToPage } = useListingFilters(
 </script>
 
 <template>
-    <Head title="Users" />
+    <Head :title="t('Users')" />
 
     <div class="mx-auto w-full max-w-5xl space-y-6 px-4 py-8">
         <div class="flex flex-wrap items-start justify-between gap-4">
             <Heading
-                title="Users"
-                description="People who can authenticate through this Identity Provider"
+                :title="t('Users')"
+                :description="
+                    t(
+                        'People who can authenticate through this Identity Provider',
+                    )
+                "
             />
 
             <Button as-child>
                 <Link :href="create()">
                     <Plus class="size-4" />
-                    Add user
+                    {{ t('Add user') }}
                 </Link>
             </Button>
         </div>
@@ -159,14 +172,14 @@ const { search, sort, applySort, setFilter, goToPage } = useListingFilters(
             :rows="users.data"
             :sort="sort"
             :row-key="(user) => user.id"
-            empty="No users match this search."
+            :empty="t('No users match this search.')"
             @update:sort="applySort"
         >
             <template #toolbar>
                 <SearchInput
                     v-model="search"
-                    placeholder="Search by name or email"
-                    label="Search users"
+                    :placeholder="t('Search by name or email')"
+                    :label="t('Search users')"
                 />
             </template>
 
@@ -209,9 +222,11 @@ const { search, sort, applySort, setFilter, goToPage } = useListingFilters(
                 <StatusIndicator
                     :active="!row.disabled"
                     :active-label="
-                        row.email_verified ? 'Active' : 'Active, unverified'
+                        row.email_verified
+                            ? t('Active')
+                            : t('Active, unverified')
                     "
-                    inactive-label="Disabled"
+                    :inactive-label="t('Disabled')"
                 />
             </template>
 
@@ -221,7 +236,9 @@ const { search, sort, applySort, setFilter, goToPage } = useListingFilters(
                         <Button
                             variant="ghost"
                             size="icon"
-                            :aria-label="`Actions for ${row.name}`"
+                            :aria-label="
+                                t('Actions for :name', { name: row.name })
+                            "
                         >
                             <MoreHorizontal class="size-4" />
                         </Button>
@@ -231,14 +248,14 @@ const { search, sort, applySort, setFilter, goToPage } = useListingFilters(
                         <DropdownMenuItem as-child>
                             <Link :href="edit(row.id)">
                                 <Eye class="size-4" />
-                                View
+                                {{ t('View') }}
                             </Link>
                         </DropdownMenuItem>
 
                         <DropdownMenuItem v-if="canManage" as-child>
                             <Link :href="edit(row.id)">
                                 <Pencil class="size-4" />
-                                Edit
+                                {{ t('Edit') }}
                             </Link>
                         </DropdownMenuItem>
 
@@ -251,7 +268,7 @@ const { search, sort, applySort, setFilter, goToPage } = useListingFilters(
                                 "
                             >
                                 <LogOut class="size-4" />
-                                Sign out everywhere
+                                {{ t('Sign out everywhere') }}
                             </DropdownMenuItem>
 
                             <DropdownMenuItem
@@ -262,7 +279,7 @@ const { search, sort, applySort, setFilter, goToPage } = useListingFilters(
                                 "
                             >
                                 <Ban class="size-4" />
-                                Disable user
+                                {{ t('Disable user') }}
                             </DropdownMenuItem>
                         </template>
                     </DropdownMenuContent>

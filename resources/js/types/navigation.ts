@@ -4,6 +4,7 @@ import type { LucideIcon } from '@lucide/vue';
 export type BreadcrumbItem = {
     title: string;
     href: NonNullable<InertiaLinkProps['href']>;
+    translate?: boolean;
 };
 
 export type NavItem = {

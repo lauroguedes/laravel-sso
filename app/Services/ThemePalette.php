@@ -429,7 +429,7 @@ class ThemePalette
         foreach ($palettes as $value => $palette) {
             $summary[] = [
                 'value' => $value,
-                'label' => $palette['label'],
+                'label' => __($palette['label']),
                 'swatch' => 'hsl('.$palette['swatch'].')',
             ];
         }

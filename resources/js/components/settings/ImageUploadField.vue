@@ -3,6 +3,9 @@ import { ref } from 'vue';
 import SettingsField from '@/components/settings/SettingsField.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useTranslations } from '@/composables/useTranslations';
+
+const { t } = useTranslations();
 
 /**
  * One uploaded image, with the option of taking it away again.
@@ -50,11 +53,11 @@ const removing = ref(false);
                 size="sm"
                 @click="removing = true"
             >
-                Remove
+                {{ t('Remove') }}
             </Button>
 
             <span v-else-if="removing" class="text-muted-foreground text-sm">
-                Will be removed when you save.
+                {{ t('Will be removed when you save.') }}
             </span>
         </div>
 

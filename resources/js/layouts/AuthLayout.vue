@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import AuthCardLayout from '@/layouts/auth/AuthCardLayout.vue';
 import AuthSimpleLayout from '@/layouts/auth/AuthSimpleLayout.vue';
 import AuthSplitLayout from '@/layouts/auth/AuthSplitLayout.vue';
+import { useTranslations } from '@/composables/useTranslations';
 
 /**
  * The sign-in shell an administrator chose.
@@ -11,10 +12,21 @@ import AuthSplitLayout from '@/layouts/auth/AuthSplitLayout.vue';
  * All three take the same title and description, so the choice is a component
  * swap rather than three copies of every auth page.
  */
-const { title = '', description = '' } = defineProps<{
+const {
+    title = '',
+    description = '',
+    preserveContent = false,
+} = defineProps<{
     title?: string;
     description?: string;
+    preserveContent?: boolean;
 }>();
+
+const { t } = useTranslations();
+const localizedTitle = computed(() => (preserveContent ? title : t(title)));
+const localizedDescription = computed(() =>
+    preserveContent ? description : t(description),
+);
 
 const layout = computed(
     () =>
@@ -27,7 +39,12 @@ const layout = computed(
 </script>
 
 <template>
-    <component :is="layout" :title="title" :description="description">
+    <component
+        :is="layout"
+        :title="localizedTitle"
+        :description="localizedDescription"
+        :preserve-content="preserveContent"
+    >
         <slot />
     </component>
 </template>

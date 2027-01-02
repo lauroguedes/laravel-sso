@@ -10,7 +10,7 @@ import { useCopyToClipboard } from '@/composables/useCopyToClipboard';
  * is what the reader is looking at, and a repeated "Copy" word competes with
  * it. The label survives as the tooltip and the accessible name.
  */
-const { value, label = 'Copy' } = defineProps<{
+const { value, label } = defineProps<{
     value: string;
     label?: string;
 }>();

@@ -40,7 +40,7 @@ class StoreApplicationPermissionRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.regex' => 'Use lowercase words separated by dots, such as "reports.view".',
+            'name.regex' => __('Use lowercase words separated by dots, such as "reports.view".'),
         ];
     }
 }

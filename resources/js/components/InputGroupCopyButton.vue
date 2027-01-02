@@ -7,7 +7,7 @@ import { useCopyToClipboard } from '@/composables/useCopyToClipboard';
  * CopyButton for a value shown in a field, where the control belongs inside
  * the border rather than trailing after it.
  */
-const { value, label = 'Copy' } = defineProps<{
+const { value, label } = defineProps<{
     value: string;
     label?: string;
 }>();

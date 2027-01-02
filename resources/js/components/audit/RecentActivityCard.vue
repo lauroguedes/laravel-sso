@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useTranslations } from '@/composables/useTranslations';
 import { formatDateTime } from '@/lib/datetime';
 import type { AuditEntry } from '@/types/administration';
 
@@ -12,6 +13,7 @@ defineProps<{
     causerFallback: string;
     showAddress?: boolean;
 }>();
+const { t } = useTranslations();
 </script>
 
 <template>
@@ -43,7 +45,7 @@ defineProps<{
             </ul>
 
             <p v-else class="text-muted-foreground text-sm">
-                Nothing recorded yet.
+                {{ t('Nothing recorded yet.') }}
             </p>
         </CardContent>
     </Card>

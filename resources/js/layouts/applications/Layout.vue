@@ -18,6 +18,9 @@ import type {
 import { index as grants } from '@/routes/applications/grants';
 import { index as managers } from '@/routes/applications/managers';
 import { index as roles } from '@/routes/applications/roles';
+import { useTranslations } from '@/composables/useTranslations';
+
+const { t } = useTranslations();
 
 /**
  * The frame every page of one application shares.
@@ -67,7 +70,7 @@ const rail = computed(() =>
          */
         .filter((section) => section.key in destinations)
         .map((section) => ({
-            title: section.title,
+            title: t(section.title),
             href: destinations[section.key](application.id).url,
         })),
 );
@@ -87,8 +90,8 @@ const { isCurrentUrl } = useCurrentUrl();
                 <span class="mt-1">
                     <StatusIndicator
                         :active="application.enabled"
-                        active-label="Enabled"
-                        inactive-label="Disabled"
+                        :active-label="t('Enabled')"
+                        :inactive-label="t('Disabled')"
                     />
                 </span>
 
@@ -105,7 +108,7 @@ const { isCurrentUrl } = useCurrentUrl();
 
             <IconButton
                 v-if="canManage"
-                label="Edit application"
+                :label="t('Edit application')"
                 :icon="Pencil"
                 variant="outline"
                 @click="router.visit(edit(application.id))"
@@ -116,7 +119,7 @@ const { isCurrentUrl } = useCurrentUrl();
             <aside class="w-full lg:w-48">
                 <nav
                     class="flex flex-col space-y-1 space-x-0"
-                    aria-label="Application"
+                    :aria-label="t('Application')"
                 >
                     <Button
                         v-for="section in rail"

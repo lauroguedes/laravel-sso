@@ -16,6 +16,9 @@ import type {
     Paginator,
     UserCandidate,
 } from '@/types/administration';
+import { useTranslations } from '@/composables/useTranslations';
+
+const { t } = useTranslations();
 
 /**
  * Choosing a person to add to an application.
@@ -66,7 +69,7 @@ const columns: DataTableColumn[] = [
                 <template #toolbar>
                     <SearchInput
                         v-model="search"
-                        placeholder="Search by name or email"
+                        :placeholder="t('Search by name or email')"
                         :label="searchLabel"
                     />
                 </template>

@@ -4,6 +4,7 @@ use App\Http\Middleware\EnsureEmailIsVerifiedWhenRequired;
 use App\Http\Middleware\EnsureUserIsEnabled;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\SetLocale;
 use App\Oidc\Exceptions\SigningKeyUnavailable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Application;
@@ -35,6 +36,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias(['verified' => EnsureEmailIsVerifiedWhenRequired::class]);
 
         $middleware->web(append: [
+            SetLocale::class,
             EnsureUserIsEnabled::class,
             HandleAppearance::class,
             HandleInertiaRequests::class,

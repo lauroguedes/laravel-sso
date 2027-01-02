@@ -11,6 +11,9 @@ import {
     AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { buttonVariants } from '@/components/ui/button';
+import { useTranslations } from '@/composables/useTranslations';
+
+const { t } = useTranslations();
 
 /**
  * Wraps a destructive control in an explicit confirmation.
@@ -22,12 +25,7 @@ import { buttonVariants } from '@/components/ui/button';
  * an item inside a dropdown, which unmounts the moment it is chosen — binds
  * v-model:open instead and omits the slot.
  */
-const {
-    title,
-    description,
-    confirmLabel = 'Confirm',
-    cancelLabel = 'Cancel',
-} = defineProps<{
+const { title, description, confirmLabel, cancelLabel } = defineProps<{
     title: string;
     description: string;
     confirmLabel?: string;
@@ -54,12 +52,14 @@ const emit = defineEmits<{ confirm: [] }>();
             </AlertDialogHeader>
 
             <AlertDialogFooter>
-                <AlertDialogCancel>{{ cancelLabel }}</AlertDialogCancel>
+                <AlertDialogCancel>{{
+                    cancelLabel ?? t('Cancel')
+                }}</AlertDialogCancel>
                 <AlertDialogAction
                     :class="buttonVariants({ variant: 'destructive' })"
                     @click="emit('confirm')"
                 >
-                    {{ confirmLabel }}
+                    {{ confirmLabel ?? t('Confirm') }}
                 </AlertDialogAction>
             </AlertDialogFooter>
         </AlertDialogContent>

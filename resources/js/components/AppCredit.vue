@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { useTranslations } from '@/composables/useTranslations';
+
+const { t } = useTranslations();
+
 /**
  * Who made this.
  *
@@ -14,7 +18,7 @@
 
 <template>
     <p class="text-muted-foreground/70 py-3 text-center text-[11px]">
-        Crafted by an Artisan &hearts;
+        {{ t('Crafted by an Artisan ♥') }}
         <a
             href="https://lauroguedes.dev"
             target="_blank"

@@ -16,6 +16,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { useTranslations } from '@/composables/useTranslations';
 import { index } from '@/routes/applications';
 import { update as updateSecret } from '@/routes/applications/secret';
 import { update as updateStatus } from '@/routes/applications/status';
@@ -27,7 +28,9 @@ import type {
 
 defineOptions({
     layout: {
-        breadcrumbs: [{ title: 'Applications', href: index() }],
+        breadcrumbs: [
+            { title: 'Applications', translate: true, href: index() },
+        ],
     },
 });
 
@@ -36,6 +39,7 @@ defineOptions({
  * source. See HandleInertiaRequests.
  */
 const discoveryUrl = computed(() => usePage().props.sso.discoveryUrl);
+const { t } = useTranslations();
 
 const { application } = defineProps<{
     application: ApplicationDetail;
@@ -68,45 +72,53 @@ function revokeAllTokens() {
     <ApplicationLayout
         :application="application"
         :sections="sections"
-        :description="application.description ?? application.type_label"
+        :description="application.description ?? t(application.type_label)"
         :can-manage="canManage"
     >
         <Alert v-if="clientSecret" class="border-amber-500/50">
             <TriangleAlert class="size-4" />
-            <AlertTitle>Copy the client secret now</AlertTitle>
+            <AlertTitle>{{ t('Copy the client secret now') }}</AlertTitle>
             <AlertDescription class="space-y-3">
                 <p>
-                    This is the only time it will be shown. It is stored as a
-                    hash and cannot be recovered, so if you lose it you will
-                    have to generate a new one.
+                    {{
+                        t(
+                            'This is the only time it will be shown. It is stored as a hash and cannot be recovered, so if you lose it you will have to generate a new one.',
+                        )
+                    }}
                 </p>
                 <ReadOnlyField
-                    label="Client secret"
+                    :label="t('Client secret')"
                     label-hidden
                     :value="clientSecret"
-                    copy-label="Copy client secret"
+                    :copy-label="t('Copy client secret')"
                 />
             </AlertDescription>
         </Alert>
 
         <Card>
             <CardHeader>
-                <CardTitle>Credentials</CardTitle>
+                <CardTitle>{{ t('Credentials') }}</CardTitle>
                 <CardDescription>
-                    The values an OpenID Connect client library needs to connect
-                    to this server.
+                    {{
+                        t(
+                            'The values an OpenID Connect client library needs to connect to this server.',
+                        )
+                    }}
                 </CardDescription>
             </CardHeader>
 
             <CardContent class="space-y-4">
-                <ReadOnlyField label="Issuer" :value="issuer" />
+                <ReadOnlyField :label="t('Issuer')" :value="issuer" />
 
                 <ReadOnlyField
-                    label="Discovery document"
+                    :label="t('Discovery document')"
                     :value="discoveryUrl"
                 />
 
-                <ReadOnlyField label="Client ID" :value="application.id" />
+                <ReadOnlyField
+                    :label="t('Client ID')"
+                    :value="application.id"
+                />
 
                 <!--
                     Copyable only while a freshly issued secret is still in
@@ -116,29 +128,36 @@ function revokeAllTokens() {
                 -->
                 <ReadOnlyField
                     v-if="application.confidential"
-                    label="Client secret"
+                    :label="t('Client secret')"
                     :value="clientSecret ?? '••••••••••••••••••••••••••••••••'"
                     :copyable="clientSecret !== null"
-                    copy-label="Copy client secret"
+                    :copy-label="t('Copy client secret')"
                 >
                     <InputGroupIconButton
                         v-if="canRegenerateSecret"
-                        label="Regenerate client secret"
+                        :label="t('Regenerate client secret')"
                         :icon="RefreshCw"
                         @click="regenerating = true"
                     />
                 </ReadOnlyField>
 
                 <p v-else class="text-muted-foreground text-sm">
-                    This is a public client. It has no secret and authenticates
-                    with PKCE instead.
+                    {{
+                        t(
+                            'This is a public client. It has no secret and authenticates with PKCE instead.',
+                        )
+                    }}
                 </p>
 
                 <DangerousAction
                     v-model:open="regenerating"
-                    title="Generate a new client secret?"
-                    description="The current secret stops working immediately. Every integration using it will fail until it is updated."
-                    confirm-label="Generate new secret"
+                    :title="t('Generate a new client secret?')"
+                    :description="
+                        t(
+                            'The current secret stops working immediately. Every integration using it will fail until it is updated.',
+                        )
+                    "
+                    :confirm-label="t('Generate new secret')"
                     @confirm="regenerateSecret"
                 />
             </CardContent>
@@ -146,9 +165,13 @@ function revokeAllTokens() {
 
         <Card v-if="application.redirect_uris.length > 0">
             <CardHeader>
-                <CardTitle>Redirect URIs</CardTitle>
+                <CardTitle>{{ t('Redirect URIs') }}</CardTitle>
                 <CardDescription>
-                    Matched exactly when an authorization request arrives.
+                    {{
+                        t(
+                            'Matched exactly when an authorization request arrives.',
+                        )
+                    }}
                 </CardDescription>
             </CardHeader>
 
@@ -156,10 +179,10 @@ function revokeAllTokens() {
                 <ul class="space-y-2">
                     <li v-for="uri in application.redirect_uris" :key="uri">
                         <ReadOnlyField
-                            label="Redirect URI"
+                            :label="t('Redirect URI')"
                             label-hidden
                             :value="uri"
-                            copy-label="Copy URI"
+                            :copy-label="t('Copy URI')"
                         />
                     </li>
                 </ul>
@@ -168,10 +191,13 @@ function revokeAllTokens() {
 
         <Card v-if="application.uses_redirect_uris">
             <CardHeader>
-                <CardTitle>Post-logout redirect URIs</CardTitle>
+                <CardTitle>{{ t('Post-logout redirect URIs') }}</CardTitle>
                 <CardDescription>
-                    Where this application may send the browser after signing
-                    out. Matched exactly.
+                    {{
+                        t(
+                            'Where this application may send the browser after signing out. Matched exactly.',
+                        )
+                    }}
                 </CardDescription>
             </CardHeader>
 
@@ -185,26 +211,33 @@ function revokeAllTokens() {
                         :key="uri"
                     >
                         <ReadOnlyField
-                            label="Post-logout redirect URI"
+                            :label="t('Post-logout redirect URI')"
                             label-hidden
                             :value="uri"
-                            copy-label="Copy URI"
+                            :copy-label="t('Copy URI')"
                         />
                     </li>
                 </ul>
 
                 <p v-else class="text-muted-foreground text-sm">
-                    None registered. Signing out ends the session here and the
-                    user stays on this server.
+                    {{
+                        t(
+                            'None registered. Signing out ends the session here and the user stays on this server.',
+                        )
+                    }}
                 </p>
             </CardContent>
         </Card>
 
         <Card>
             <CardHeader>
-                <CardTitle>Scopes</CardTitle>
+                <CardTitle>{{ t('Scopes') }}</CardTitle>
                 <CardDescription>
-                    Anything not listed here is dropped when a token is issued.
+                    {{
+                        t(
+                            'Anything not listed here is dropped when a token is issued.',
+                        )
+                    }}
                 </CardDescription>
             </CardHeader>
 
@@ -223,7 +256,11 @@ function revokeAllTokens() {
                     </Badge>
                 </div>
                 <p v-else class="text-muted-foreground text-sm">
-                    No scopes selected, so this application cannot request any.
+                    {{
+                        t(
+                            'No scopes selected, so this application cannot request any.',
+                        )
+                    }}
                 </p>
             </CardContent>
         </Card>
@@ -231,7 +268,7 @@ function revokeAllTokens() {
         <Card>
             <CardHeader>
                 <CardTitle class="flex items-center gap-2">
-                    Who may sign in
+                    {{ t('Who may sign in') }}
                     <Badge
                         :variant="
                             application.restricts_access
@@ -240,7 +277,9 @@ function revokeAllTokens() {
                         "
                     >
                         {{
-                            application.restricts_access ? 'Restricted' : 'Open'
+                            application.restricts_access
+                                ? t('Restricted')
+                                : t('Open')
                         }}
                     </Badge>
                 </CardTitle>
@@ -248,10 +287,16 @@ function revokeAllTokens() {
 
             <CardContent class="text-muted-foreground text-sm">
                 <template v-if="application.restricts_access">
-                    Only users granted access on the Access page may sign in.
+                    {{
+                        t(
+                            'Only users granted access on the Access page may sign in.',
+                        )
+                    }}
                 </template>
                 <template v-else>
-                    Anyone with an account on this server may sign in.
+                    {{
+                        t('Anyone with an account on this server may sign in.')
+                    }}
                 </template>
             </CardContent>
         </Card>
@@ -259,7 +304,7 @@ function revokeAllTokens() {
         <Card>
             <CardHeader>
                 <CardTitle class="flex items-center gap-2">
-                    Consent
+                    {{ t('Consent') }}
                     <Badge
                         :variant="
                             application.skips_authorization
@@ -269,8 +314,8 @@ function revokeAllTokens() {
                     >
                         {{
                             application.skips_authorization
-                                ? 'Skipped'
-                                : 'Required'
+                                ? t('Skipped')
+                                : t('Required')
                         }}
                     </Badge>
                 </CardTitle>
@@ -278,38 +323,55 @@ function revokeAllTokens() {
 
             <CardContent class="text-muted-foreground text-sm">
                 <template v-if="application.skips_authorization">
-                    Users are not asked to approve this application. Only
-                    appropriate for applications you own.
+                    {{
+                        t(
+                            'Users are not asked to approve this application. Only appropriate for applications you own.',
+                        )
+                    }}
                 </template>
                 <template v-else>
-                    Users are asked to approve this application the first time
-                    it requests access.
+                    {{
+                        t(
+                            'Users are asked to approve this application the first time it requests access.',
+                        )
+                    }}
                 </template>
             </CardContent>
         </Card>
 
         <Card v-if="canChangeStatus" class="border-destructive/40">
             <CardHeader>
-                <CardTitle>Revoke issued tokens</CardTitle>
+                <CardTitle>{{ t('Revoke issued tokens') }}</CardTitle>
                 <CardDescription>
-                    Invalidates every token this application currently holds,
-                    without taking it out of service. Its users sign in again
-                    the next time it asks.
+                    {{
+                        t(
+                            'Invalidates every token this application currently holds, without taking it out of service. Its users sign in again the next time it asks.',
+                        )
+                    }}
                 </CardDescription>
             </CardHeader>
 
             <CardContent>
                 <DangerousAction
-                    title="Revoke every token this application holds?"
-                    :description="`${application.name} will lose access immediately and everyone using it will be sent back to sign in. The application itself keeps working.`"
-                    confirm-label="Revoke tokens"
+                    :title="t('Revoke every token this application holds?')"
+                    :description="
+                        t(
+                            ':application will lose access immediately and everyone using it will be sent back to sign in. The application itself keeps working.',
+                            { application: application.name },
+                        )
+                    "
+                    :confirm-label="t('Revoke tokens')"
                     @confirm="revokeAllTokens"
                 >
                     <Button
                         variant="destructive"
-                        :aria-label="`Revoke every token held by ${application.name}`"
+                        :aria-label="
+                            t('Revoke every token held by :application', {
+                                application: application.name,
+                            })
+                        "
                     >
-                        Revoke tokens
+                        {{ t('Revoke tokens') }}
                     </Button>
                 </DangerousAction>
             </CardContent>
@@ -320,18 +382,24 @@ function revokeAllTokens() {
                 <CardTitle>
                     {{
                         application.enabled
-                            ? 'Disable application'
-                            : 'Enable application'
+                            ? t('Disable application')
+                            : t('Enable application')
                     }}
                 </CardTitle>
                 <CardDescription>
                     <template v-if="application.enabled">
-                        Disabling revokes every token this application holds and
-                        refuses new ones.
+                        {{
+                            t(
+                                'Disabling revokes every token this application holds and refuses new ones.',
+                            )
+                        }}
                     </template>
                     <template v-else>
-                        The application can request new tokens again. Previously
-                        revoked tokens stay revoked.
+                        {{
+                            t(
+                                'The application can request new tokens again. Previously revoked tokens stay revoked.',
+                            )
+                        }}
                     </template>
                 </CardDescription>
             </CardHeader>
@@ -342,17 +410,24 @@ function revokeAllTokens() {
                     variant="outline"
                     @click="setEnabled(true)"
                 >
-                    Enable application
+                    {{ t('Enable application') }}
                 </Button>
 
                 <DangerousAction
                     v-else
-                    title="Disable this application?"
-                    :description="`${application.name} will stop working immediately and every token it holds will be revoked.`"
-                    confirm-label="Disable application"
+                    :title="t('Disable this application?')"
+                    :description="
+                        t(
+                            ':application will stop working immediately and every token it holds will be revoked.',
+                            { application: application.name },
+                        )
+                    "
+                    :confirm-label="t('Disable application')"
                     @confirm="setEnabled(false)"
                 >
-                    <Button variant="destructive"> Disable application </Button>
+                    <Button variant="destructive">
+                        {{ t('Disable application') }}
+                    </Button>
                 </DangerousAction>
             </CardContent>
         </Card>

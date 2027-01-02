@@ -5,6 +5,7 @@ import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useTranslations } from '@/composables/useTranslations';
 
 /**
  * Edits a list of URIs registered for an application.
@@ -32,6 +33,7 @@ const {
 }>();
 
 const uris = ref<string[]>(modelValue.length > 0 ? [...modelValue] : ['']);
+const { t } = useTranslations();
 
 function add() {
     uris.value.push('');
@@ -51,7 +53,7 @@ function remove(index: number) {
         <div v-for="(uri, position) in uris" :key="position" class="space-y-2">
             <div class="flex items-center gap-2">
                 <Label :for="`${name}-${position}`" class="sr-only">
-                    {{ label }} {{ position + 1 }}
+                    {{ t(label) }} {{ position + 1 }}
                 </Label>
                 <Input
                     :id="`${name}-${position}`"
@@ -66,7 +68,12 @@ function remove(index: number) {
                     type="button"
                     variant="ghost"
                     size="icon"
-                    :aria-label="`Remove ${label} ${position + 1}`"
+                    :aria-label="
+                        t('Remove :label :number', {
+                            label: t(label),
+                            number: position + 1,
+                        })
+                    "
                     @click="remove(position)"
                 >
                     <X class="size-4" />
@@ -80,12 +87,15 @@ function remove(index: number) {
 
         <Button type="button" variant="outline" size="sm" @click="add">
             <Plus class="size-4" />
-            Add {{ label }}
+            {{ t('Add :label', { label: t(label) }) }}
         </Button>
 
         <p class="text-muted-foreground text-sm">
-            URIs are matched exactly, so wildcards are not accepted. HTTPS is
-            required except on localhost.
+            {{
+                t(
+                    'URIs are matched exactly, so wildcards are not accepted. HTTPS is required except on localhost.',
+                )
+            }}
         </p>
     </div>
 </template>

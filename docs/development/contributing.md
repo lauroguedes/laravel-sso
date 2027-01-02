@@ -26,7 +26,10 @@ That runs the application, the queue, the log tail and Vite together.
 
 ## Checks
 
+Install Chromium once after setup, then run the checks:
+
 ```bash
+npx playwright install chromium --only-shell
 composer ci:check
 ```
 
@@ -36,6 +39,8 @@ This is what has to pass. It runs, in order:
 | ---------------- | ------------------------------------- |
 | Formatting, lint | `npm run check` (Prettier and ESLint) |
 | Front-end types  | `npm run types:check` (`vue-tsc`)     |
+| Front-end tests  | `npm run test:frontend`               |
+| Browser tests    | `composer test:browser`               |
 | PHP formatting   | `pint --test`                         |
 | Static analysis  | `phpstan` at level 7                  |
 | Tests            | `php artisan test`                    |
@@ -43,6 +48,10 @@ This is what has to pass. It runs, in order:
 CI also runs the suite on MySQL and PostgreSQL, and installs without dev
 packages to run what a server runs. SQLite and a full development install each
 hide problems a server would show.
+
+`composer test:browser` runs just the browser tests. Playwright starts Laravel
+with a separate SQLite database and stops it after the tests. To use a running
+instance instead, export `APP_URL` in your shell before running the command.
 
 Run the narrowest thing while you work:
 

@@ -10,10 +10,13 @@ import SearchInput from '@/components/SearchInput.vue';
 import { useListingFilters } from '@/composables/useListingFilters';
 import { index } from '@/routes/audit';
 import type { AuditEntry, Paginator } from '@/types/administration';
+import { useTranslations } from '@/composables/useTranslations';
+
+const { t } = useTranslations();
 
 defineOptions({
     layout: {
-        breadcrumbs: [{ title: 'Audit', href: index() }],
+        breadcrumbs: [{ title: 'Audit', translate: true, href: index() }],
     },
 });
 
@@ -29,17 +32,24 @@ const { search, sort, applySort, setFilter, goToPage } = useListingFilters(
 );
 
 const filterGroups = computed<FilterGroup[]>(() => [
-    { key: 'stream', label: 'Stream', options: streams },
+    {
+        key: 'stream',
+        label: t('Stream'),
+        options: streams.map(({ value, label }) => ({
+            value,
+            label: t(label),
+        })),
+    },
 ]);
 </script>
 
 <template>
-    <Head title="Audit" />
+    <Head :title="t('Audit')" />
 
     <div class="mx-auto w-full max-w-5xl space-y-6 px-4 py-8">
         <Heading
-            title="Audit"
-            description="What has been done on this server, and by whom"
+            :title="t('Audit')"
+            :description="t('What has been done on this server, and by whom')"
         />
 
         <AuditTable
@@ -51,8 +61,8 @@ const filterGroups = computed<FilterGroup[]>(() => [
             <template #toolbar>
                 <SearchInput
                     v-model="search"
-                    placeholder="Search by event, description or address"
-                    label="Search the audit trail"
+                    :placeholder="t('Search by event, description or address')"
+                    :label="t('Search the audit trail')"
                 />
             </template>
 

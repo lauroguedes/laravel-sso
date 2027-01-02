@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import DataTable from '@/components/DataTable.vue';
 import { Badge } from '@/components/ui/badge';
+import { useTranslations } from '@/composables/useTranslations';
 import { formatDateTime } from '@/lib/datetime';
 import type {
     AuditEntry,
@@ -26,6 +27,7 @@ const { showApplication = false, sort = null } = defineProps<{
 }>();
 
 defineEmits<{ 'update:sort': [DataTableSort] }>();
+const { t } = useTranslations();
 
 const columns = computed<DataTableColumn[]>(() => [
     { id: 'event', header: 'Event', sortable: true, alwaysVisible: true },
@@ -42,7 +44,7 @@ const columns = computed<DataTableColumn[]>(() => [
         :rows="entries"
         :row-key="(entry) => entry.id"
         :sort="sort"
-        empty="Nothing recorded yet."
+        :empty="t('Nothing recorded yet.')"
         @update:sort="(next) => $emit('update:sort', next)"
     >
         <template #toolbar><slot name="toolbar" /></template>
@@ -57,7 +59,13 @@ const columns = computed<DataTableColumn[]>(() => [
                         row.stream === 'security' ? 'destructive' : 'secondary'
                     "
                 >
-                    {{ row.stream }}
+                    {{
+                        row.stream === 'security'
+                            ? t('Security')
+                            : row.stream === 'administration'
+                              ? t('Administration')
+                              : row.stream
+                    }}
                 </Badge>
             </div>
             <code class="text-muted-foreground text-xs">{{ row.event }}</code>
@@ -69,7 +77,7 @@ const columns = computed<DataTableColumn[]>(() => [
                 <div class="text-muted-foreground">{{ row.causer.email }}</div>
             </div>
             <span v-else class="text-muted-foreground text-sm">
-                Not signed in
+                {{ t('Not signed in') }}
             </span>
         </template>
 

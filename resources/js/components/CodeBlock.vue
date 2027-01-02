@@ -4,6 +4,9 @@ import IconButton from '@/components/IconButton.vue';
 import { Check, Copy } from '@lucide/vue';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useCopyToClipboard } from '@/composables/useCopyToClipboard';
+import { useTranslations } from '@/composables/useTranslations';
+
+const { t } = useTranslations();
 
 /**
  * A block of code, with the means to take it away.
@@ -31,7 +34,9 @@ const {
     copy,
     copied,
     label: tooltip,
-} = useCopyToClipboard(() => `Copy the ${label.toLowerCase()}`);
+} = useCopyToClipboard(() =>
+    t('Copy the :label', { label: label.toLowerCase() }),
+);
 </script>
 
 <template>

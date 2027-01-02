@@ -61,13 +61,13 @@ class ApplicationManagerRequest extends FormRequest
         $candidate = User::query()->whereKey($value)->first();
 
         if ($candidate === null || ! $candidate->can(PlatformPermission::ApplicationsDevelop->value)) {
-            $fail('This person does not hold the Developer role, so the assignment would grant them nothing.');
+            $fail(__('This person does not hold the Developer role, so the assignment would grant them nothing.'));
 
             return;
         }
 
         if ($candidate->can(PlatformPermission::ApplicationsManage->value)) {
-            $fail('This person already administers every application, so there is nothing to assign.');
+            $fail(__('This person already administers every application, so there is nothing to assign.'));
         }
     }
 }

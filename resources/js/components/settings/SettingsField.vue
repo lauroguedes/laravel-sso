@@ -8,6 +8,9 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { useTranslations } from '@/composables/useTranslations';
+
+const { t } = useTranslations();
 
 /**
  * One labelled setting, with its explanation and its error underneath.
@@ -50,7 +53,7 @@ const { explain = 'inline' } = defineProps<{
                         <button
                             type="button"
                             class="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 rounded-full transition-colors focus-visible:ring-3 focus-visible:outline-none"
-                            :aria-label="`What ${label} means`"
+                            :aria-label="t('What :label means', { label })"
                         >
                             <CircleQuestionMark class="size-3.5" />
                         </button>
@@ -67,7 +70,7 @@ const { explain = 'inline' } = defineProps<{
                 class="text-muted-foreground flex items-center gap-1 text-xs"
             >
                 <Lock class="size-3" />
-                Set by this deployment
+                {{ t('Set by this deployment') }}
             </span>
         </div>
 
@@ -75,7 +78,7 @@ const { explain = 'inline' } = defineProps<{
 
         <p
             v-if="description && explain === 'inline'"
-            class="text-muted-foreground text-sm"
+            class="text-muted-foreground text-sm text-balance"
         >
             {{ description }}
         </p>

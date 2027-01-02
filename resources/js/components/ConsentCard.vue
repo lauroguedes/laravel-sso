@@ -2,6 +2,7 @@
 import SignedInAccount from '@/components/SignedInAccount.vue';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
+import { useTranslations } from '@/composables/useTranslations';
 import type { ConsentWording } from '@/lib/consent';
 import type { ScopeOption } from '@/types/administration';
 
@@ -18,6 +19,7 @@ const { disabled = false, processing = false } = defineProps<{
 }>();
 
 const emit = defineEmits<{ approve: []; deny: [] }>();
+const { t } = useTranslations();
 </script>
 
 <template>
@@ -28,13 +30,17 @@ const emit = defineEmits<{ approve: []; deny: [] }>();
                 class="text-foreground mt-2 inline-block text-sm underline underline-offset-4"
                 data-test="switch-account-link"
             >
-                Use another account
+                {{ t('Use another account') }}
             </a>
         </SignedInAccount>
 
         <div v-if="scopes.length > 0" class="grid gap-2">
             <p class="text-sm font-medium">
-                {{ applicationName }} will be able to:
+                {{
+                    t(':application will be able to:', {
+                        application: applicationName,
+                    })
+                }}
             </p>
 
             <ul class="grid gap-2">
@@ -47,14 +53,17 @@ const emit = defineEmits<{ approve: []; deny: [] }>();
                         class="bg-muted-foreground mt-1.5 size-1.5 shrink-0 rounded-full"
                         aria-hidden="true"
                     />
-                    <span>{{ scope.description }}</span>
+                    <span translate="no">{{ scope.description }}</span>
                 </li>
             </ul>
         </div>
 
         <p class="text-muted-foreground text-sm">
-            You can withdraw this at any time by revoking the application's
-            access.
+            {{
+                t(
+                    "You can withdraw this at any time by revoking the application's access.",
+                )
+            }}
         </p>
 
         <div class="flex flex-col gap-2 sm:flex-row-reverse">
@@ -65,7 +74,7 @@ const emit = defineEmits<{ approve: []; deny: [] }>();
                 @click="emit('approve')"
             >
                 <Spinner v-if="processing" />
-                Allow
+                {{ t('Allow') }}
             </Button>
 
             <Button
@@ -75,7 +84,7 @@ const emit = defineEmits<{ approve: []; deny: [] }>();
                 data-test="deny-button"
                 @click="emit('deny')"
             >
-                Cancel
+                {{ t('Cancel') }}
             </Button>
         </div>
 
@@ -90,7 +99,7 @@ const emit = defineEmits<{ approve: []; deny: [] }>();
                 rel="noopener noreferrer"
                 class="underline underline-offset-4"
             >
-                Privacy policy
+                {{ t('Privacy policy') }}
             </a>
             <a
                 v-if="consent.termsUrl"
@@ -99,7 +108,7 @@ const emit = defineEmits<{ approve: []; deny: [] }>();
                 rel="noopener noreferrer"
                 class="underline underline-offset-4"
             >
-                Terms
+                {{ t('Terms') }}
             </a>
         </p>
     </div>

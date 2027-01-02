@@ -13,10 +13,15 @@ import type {
     AuditEntry,
     Paginator,
 } from '@/types/administration';
+import { useTranslations } from '@/composables/useTranslations';
+
+const { t } = useTranslations();
 
 defineOptions({
     layout: {
-        breadcrumbs: [{ title: 'Applications', href: index() }],
+        breadcrumbs: [
+            { title: 'Applications', translate: true, href: index() },
+        ],
     },
 });
 
@@ -35,12 +40,12 @@ const { search, sort, applySort, setFilter, goToPage } = useListingFilters(
 </script>
 
 <template>
-    <Head :title="`${application.name} audit`" />
+    <Head :title="t(':application audit', { application: application.name })" />
 
     <ApplicationLayout
         :application="application"
         :sections="sections"
-        description="What has been done to this application, and by whom"
+        :description="t('What has been done to this application, and by whom')"
         :can-manage="canManageApplication"
     >
         <AuditTable
@@ -51,8 +56,8 @@ const { search, sort, applySort, setFilter, goToPage } = useListingFilters(
             <template #toolbar>
                 <SearchInput
                     v-model="search"
-                    placeholder="Search by event or address"
-                    label="Search this application's audit trail"
+                    :placeholder="t('Search by event or address')"
+                    :label="t('Search this application\'s audit trail')"
                 />
             </template>
 

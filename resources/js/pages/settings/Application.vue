@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Form, Head, router } from '@inertiajs/vue3';
+import { Form, Head, router, usePage } from '@inertiajs/vue3';
 import { Check, Pencil, Plus, RotateCcw, X } from '@lucide/vue';
 import { computed, reactive, ref } from 'vue';
 import BrandMark from '@/components/BrandMark.vue';
@@ -38,6 +38,7 @@ import { nameApplication } from '@/lib/consent';
 import type { ScopeOption } from '@/types/administration';
 import type { DurationUnit } from '@/lib/duration';
 import { useTabInUrl } from '@/composables/useTabInUrl';
+import { useTranslations } from '@/composables/useTranslations';
 import { destroy, edit, update } from '@/routes/application-settings';
 
 /**
@@ -53,7 +54,7 @@ import { destroy, edit, update } from '@/routes/application-settings';
  */
 defineOptions({
     layout: {
-        breadcrumbs: [{ title: 'App settings', href: edit() }],
+        breadcrumbs: [{ title: 'App settings', translate: true, href: edit() }],
     },
 });
 
@@ -111,6 +112,8 @@ const { settings, pinned, tab, options } = defineProps<{
     };
 }>();
 
+const page = usePage();
+const { t } = useTranslations();
 const isPinned = (key: string) => pinned.includes(key);
 
 /*
@@ -157,23 +160,26 @@ function removeLink(position: number) {
 const switches = computed(() => [
     {
         name: 'allow_registration',
-        label: 'Allow people to register themselves',
-        description:
+        label: t('Allow people to register themselves'),
+        description: t(
             'Off by default. An Identity Provider is rarely open to the public; with this off the registration page does not exist at all, rather than being hidden.',
+        ),
         defaultValue: settings.allow_registration,
     },
     {
         name: 'require_email_verification',
-        label: 'Require a verified email address',
-        description:
+        label: t('Require a verified email address'),
+        description: t(
             'New accounts must confirm their address before they can sign in to anything.',
+        ),
         defaultValue: settings.require_email_verification,
     },
     {
         name: 'logout_other_sessions_on_password_change',
-        label: 'Sign other sessions out on a password change',
-        description:
+        label: t('Sign other sessions out on a password change'),
+        description: t(
             'Somebody changing their password because it was exposed expects it to end whoever else was using it.',
+        ),
         defaultValue: settings.logout_other_sessions_on_password_change,
     },
 ]);
@@ -229,19 +235,43 @@ const consentDraft = reactive({
     termsUrl: settings.consent_terms_url ?? '',
 });
 
-const previewApplication = 'Example application';
+const previewApplication = computed(() => t('Example application'));
+const consentHeading = computed({
+    get: () =>
+        consentDraft.heading === 'Continue to {application}'
+            ? t(consentDraft.heading)
+            : consentDraft.heading,
+    set: (value: string) => {
+        consentDraft.heading = value;
+    },
+});
+const scopeLabels: Record<string, string> = {
+    profile: 'Profile',
+    email: 'Email',
+    roles: 'Roles',
+};
 
 const consentPreview = computed(() => ({
-    scopes: options.consent.scopes.map((scope) => ({
-        id: scope.id,
-        description: consentDraft.scopes[scope.id]?.trim() || scope.description,
-    })),
+    scopes: options.consent.scopes.map((scope) => {
+        const wording = consentDraft.scopes[scope.id]?.trim();
+
+        return {
+            id: scope.id,
+            description: wording || t(scope.description),
+        };
+    }),
     consent: {
-        heading: nameApplication(consentDraft.heading, previewApplication),
+        heading: nameApplication(
+            consentHeading.value,
+            previewApplication.value,
+        ),
         message:
             consentDraft.message.trim() === ''
-                ? options.consent.defaultMessage
-                : nameApplication(consentDraft.message, previewApplication),
+                ? t(options.consent.defaultMessage)
+                : nameApplication(
+                      consentDraft.message,
+                      previewApplication.value,
+                  ),
         switchAccountUrl: consentDraft.showAccount ? '#' : null,
         privacyUrl: consentDraft.privacyUrl.trim() || null,
         termsUrl: consentDraft.termsUrl.trim() || null,
@@ -259,9 +289,10 @@ type SwitchOption = {
 const consentSwitches = computed<SwitchOption[]>(() => [
     {
         name: 'consent_show_account',
-        label: 'Show the signed-in account',
-        description:
+        label: t('Show the signed-in account'),
+        description: t(
             'Who is about to approve, with a link to sign in as somebody else instead.',
+        ),
         defaultValue: settings.consent_show_account,
         onChange: (checked) => {
             consentDraft.showAccount = checked;
@@ -269,9 +300,10 @@ const consentSwitches = computed<SwitchOption[]>(() => [
     },
     {
         name: 'consent_remember_approvals',
-        label: 'Remember approvals',
-        description:
+        label: t('Remember approvals'),
+        description: t(
             'An application somebody already approved does not ask again for the same scopes, for as long as the access token it was issued lasts. Turned off, every sign-in asks.',
+        ),
         defaultValue: settings.consent_remember_approvals,
     },
 ]);
@@ -282,25 +314,33 @@ function resetToDefaults() {
 </script>
 
 <template>
-    <Head title="App settings" />
+    <Head :title="t('App settings')" />
 
     <div class="space-y-6">
         <div class="flex flex-wrap items-start justify-between gap-4">
             <Heading
                 variant="small"
-                title="App settings"
-                description="How this server names itself, how it looks, and what it allows"
+                :title="t('App settings')"
+                :description="
+                    t(
+                        'How this server names itself, how it looks, and what it allows',
+                    )
+                "
             />
 
             <DangerousAction
-                title="Restore the factory settings?"
-                description="Every setting on this page goes back to what this server shipped with, including the brand name, the palette and any uploaded imagery. Nothing else is affected."
-                confirm-label="Restore defaults"
+                :title="t('Restore the factory settings?')"
+                :description="
+                    t(
+                        'Every setting on this page goes back to what this server shipped with, including the brand name, the palette and any uploaded imagery. Nothing else is affected.',
+                    )
+                "
+                :confirm-label="t('Restore defaults')"
                 @confirm="resetToDefaults"
             >
                 <Button variant="outline" size="sm">
                     <RotateCcw class="size-4" />
-                    Reset
+                    {{ t('Reset') }}
                 </Button>
             </DangerousAction>
         </div>
@@ -316,7 +356,7 @@ function resetToDefaults() {
                     :key="section.value"
                     :value="section.value"
                 >
-                    {{ section.label }}
+                    {{ t(section.label) }}
                 </TabsTrigger>
             </TabsList>
 
@@ -331,8 +371,12 @@ function resetToDefaults() {
 
                     <SettingsField
                         id="brand_name"
-                        label="Name"
-                        description="Shown in the interface, on the consent screen, and as the sender of every message this server sends."
+                        :label="t('Name')"
+                        :description="
+                            t(
+                                'Shown in the interface, on the consent screen, and as the sender of every message this server sends.',
+                            )
+                        "
                         :error="errors.brand_name"
                         :pinned="isPinned('brand_name')"
                     >
@@ -347,8 +391,12 @@ function resetToDefaults() {
 
                     <ImageUploadField
                         name="logo"
-                        label="Logo"
-                        description="Square works best, up to 512 KB. Shown on the sign-in page before anybody has signed in, so avoid anything confidential."
+                        :label="t('Logo')"
+                        :description="
+                            t(
+                                'Square works best, up to 512 KB. Shown on the sign-in page before anybody has signed in, so avoid anything confidential.',
+                            )
+                        "
                         accept="image/png,image/jpeg,image/svg+xml,image/webp"
                         :stored="settings.brand_logo !== null"
                         :error="errors.logo"
@@ -360,7 +408,7 @@ function resetToDefaults() {
 
                     <Button type="submit" :disabled="processing">
                         <Spinner v-if="processing" />
-                        Save brand
+                        {{ t('Save brand') }}
                     </Button>
                 </Form>
             </TabsContent>
@@ -374,8 +422,12 @@ function resetToDefaults() {
                     <input type="hidden" name="section" value="appearance" />
 
                     <SettingsField
-                        label="Base colour"
-                        description="The greys the interface is mostly made of. Light and dark are still each reader's own choice, in the header."
+                        :label="t('Base colour')"
+                        :description="
+                            t(
+                                'The greys the interface is mostly made of. Light and dark are still each reader\'s own choice, in the header.',
+                            )
+                        "
                         :error="errors.base_color"
                         :pinned="isPinned('base_color')"
                     >
@@ -403,8 +455,12 @@ function resetToDefaults() {
                     </SettingsField>
 
                     <SettingsField
-                        label="Accent"
-                        description="The one colour the interface draws attention with: buttons, links and focus rings."
+                        :label="t('Accent')"
+                        :description="
+                            t(
+                                'The one colour the interface draws attention with: buttons, links and focus rings.',
+                            )
+                        "
                         :error="errors.accent"
                         :pinned="isPinned('accent')"
                     >
@@ -432,13 +488,16 @@ function resetToDefaults() {
                     </SettingsField>
 
                     <p class="text-muted-foreground text-sm">
-                        Saving a colour reloads the page, because the palette is
-                        a stylesheet in the document itself.
+                        {{
+                            t(
+                                'Saving a colour reloads the page, because the palette is a stylesheet in the document itself.',
+                            )
+                        }}
                     </p>
 
                     <Button type="submit" :disabled="processing">
                         <Spinner v-if="processing" />
-                        Save appearance
+                        {{ t('Save appearance') }}
                     </Button>
                 </Form>
             </TabsContent>
@@ -453,8 +512,12 @@ function resetToDefaults() {
                     <input type="hidden" name="section" value="layout" />
 
                     <SettingsField
-                        label="Rows per table"
-                        description="A reader can still change this for themselves at the foot of any table."
+                        :label="t('Rows per table')"
+                        :description="
+                            t(
+                                'A reader can still change this for themselves at the foot of any table.',
+                            )
+                        "
                         :error="errors.rows_per_page"
                         :pinned="isPinned('rows_per_page')"
                     >
@@ -479,7 +542,7 @@ function resetToDefaults() {
                     </SettingsField>
 
                     <SettingsField
-                        label="Navigation"
+                        :label="t('Navigation')"
                         :error="errors.sidebar_variant"
                         :pinned="isPinned('sidebar_variant')"
                     >
@@ -492,17 +555,17 @@ function resetToDefaults() {
                         >
                             <span class="grid gap-0.5">
                                 <span class="text-sm font-medium">
-                                    {{ option.label }}
+                                    {{ t(option.label) }}
                                 </span>
                                 <span class="text-muted-foreground text-sm">
-                                    {{ option.description }}
+                                    {{ t(option.description) }}
                                 </span>
                             </span>
                         </RadioCards>
                     </SettingsField>
 
                     <SettingsField
-                        label="Sign-in page"
+                        :label="t('Sign-in page')"
                         :error="errors.auth_layout"
                         :pinned="isPinned('auth_layout')"
                     >
@@ -515,10 +578,10 @@ function resetToDefaults() {
                         >
                             <span class="grid gap-0.5">
                                 <span class="text-sm font-medium">
-                                    {{ option.label }}
+                                    {{ t(option.label) }}
                                 </span>
                                 <span class="text-muted-foreground text-sm">
-                                    {{ option.description }}
+                                    {{ t(option.description) }}
                                 </span>
                             </span>
                         </RadioCards>
@@ -531,15 +594,19 @@ function resetToDefaults() {
                     <ImageUploadField
                         v-if="showsBackground"
                         name="auth_background"
-                        label="Sign-in background"
-                        description="Fills the panel beside the sign-in form, up to 2 MB. Publicly readable, like the logo."
+                        :label="t('Sign-in background')"
+                        :description="
+                            t(
+                                'Fills the panel beside the sign-in form, up to 2 MB. Publicly readable, like the logo.',
+                            )
+                        "
                         accept="image/png,image/jpeg,image/webp"
                         :stored="settings.auth_background !== null"
                         :error="errors.auth_background"
                     >
                         <template #preview>
                             <img
-                                :src="settings.auth_background ?? ''"
+                                :src="page.props.branding.authBackground ?? ''"
                                 alt=""
                                 class="h-12 w-20 rounded border object-cover"
                             />
@@ -548,7 +615,7 @@ function resetToDefaults() {
 
                     <Button type="submit" :disabled="processing">
                         <Spinner v-if="processing" />
-                        Save layout
+                        {{ t('Save layout') }}
                     </Button>
                 </Form>
             </TabsContent>
@@ -562,10 +629,11 @@ function resetToDefaults() {
                     <input type="hidden" name="section" value="links" />
 
                     <p class="text-muted-foreground text-sm">
-                        Shown at the foot of the menu, for whoever integrates
-                        applications. The protocol reference starts here rather
-                        than being built in, so it can be reworded, moved below
-                        your own runbook, or removed.
+                        {{
+                            t(
+                                'Shown at the foot of the menu, for whoever integrates applications. The protocol reference starts here rather than being built in, so it can be reworded, moved below your own runbook, or removed.',
+                            )
+                        }}
                     </p>
 
                     <div
@@ -576,7 +644,7 @@ function resetToDefaults() {
                         <Input
                             v-model="link.label"
                             :name="`documentation_links[${position}][label]`"
-                            placeholder="Runbook"
+                            :placeholder="t('Runbook')"
                             class="max-w-40"
                         />
                         <Input
@@ -591,7 +659,11 @@ function resetToDefaults() {
                             type="button"
                             variant="ghost"
                             size="icon"
-                            :aria-label="`Remove link ${position + 1}`"
+                            :aria-label="
+                                t('Remove link :number', {
+                                    number: position + 1,
+                                })
+                            "
                             @click="removeLink(position)"
                         >
                             <X class="size-4" />
@@ -615,13 +687,13 @@ function resetToDefaults() {
                         @click="addLink"
                     >
                         <Plus class="size-4" />
-                        Add link
+                        {{ t('Add link') }}
                     </Button>
 
                     <div>
                         <Button type="submit" :disabled="processing">
                             <Spinner v-if="processing" />
-                            Save links
+                            {{ t('Save links') }}
                         </Button>
                     </div>
                 </Form>
@@ -656,9 +728,9 @@ function resetToDefaults() {
                             v-for="duration in options.durations"
                             :key="duration.name"
                             :name="duration.name"
-                            :label="explanations[duration.name].label"
+                            :label="t(explanations[duration.name].label)"
                             :description="
-                                explanations[duration.name].description
+                                t(explanations[duration.name].description)
                             "
                             :default-value="settings[duration.name] as number"
                             :unit="duration.unit"
@@ -671,7 +743,7 @@ function resetToDefaults() {
 
                     <Button type="submit" :disabled="processing">
                         <Spinner v-if="processing" />
-                        Save access
+                        {{ t('Save access') }}
                     </Button>
                 </Form>
             </TabsContent>
@@ -689,11 +761,11 @@ function resetToDefaults() {
                         class="flex items-center justify-between gap-2 border-b py-1 pr-1 pl-3"
                     >
                         <span class="text-muted-foreground text-xs font-medium">
-                            Preview
+                            {{ t('Preview') }}
                         </span>
 
                         <IconButton
-                            label="Edit consent screen"
+                            :label="t('Edit consent screen')"
                             :icon="Pencil"
                             size="icon-sm"
                             class="text-success hover:text-success"
@@ -707,10 +779,16 @@ function resetToDefaults() {
                         >
                             <div class="w-full max-w-sm" inert>
                                 <div class="mb-6 space-y-2 text-center">
-                                    <p class="text-xl font-medium">
+                                    <p
+                                        class="text-xl font-medium"
+                                        translate="no"
+                                    >
                                         {{ consentPreview.consent.heading }}
                                     </p>
-                                    <p class="text-muted-foreground text-sm">
+                                    <p
+                                        class="text-muted-foreground text-sm"
+                                        translate="no"
+                                    >
                                         {{ consentPreview.consent.message }}
                                     </p>
                                 </div>
@@ -739,10 +817,15 @@ function resetToDefaults() {
                 >
                     <SheetContent class="w-full gap-0 sm:max-w-md">
                         <SheetHeader class="border-b pr-12">
-                            <SheetTitle>Edit consent screen</SheetTitle>
+                            <SheetTitle>{{
+                                t('Edit consent screen')
+                            }}</SheetTitle>
                             <SheetDescription>
-                                The preview follows what you type. Nothing
-                                changes for users until you save.
+                                {{
+                                    t(
+                                        'The preview follows what you type. Nothing changes for users until you save.',
+                                    )
+                                }}
                             </SheetDescription>
                         </SheetHeader>
 
@@ -762,22 +845,34 @@ function resetToDefaults() {
                                 <div class="space-y-6 p-4">
                                     <SettingsField
                                         id="consent_heading"
-                                        label="Heading"
-                                        description="The title of the consent page. {application} is replaced with the name of the application asking."
+                                        :label="t('Heading')"
+                                        :description="
+                                            t(
+                                                'The title of the consent page. {application} is replaced with the name of the application asking.',
+                                            )
+                                        "
                                         :error="errors.consent_heading"
                                     >
                                         <Input
                                             id="consent_heading"
-                                            v-model="consentDraft.heading"
-                                            name="consent_heading"
+                                            v-model="consentHeading"
                                             maxlength="120"
+                                        />
+                                        <input
+                                            type="hidden"
+                                            name="consent_heading"
+                                            :value="consentDraft.heading"
                                         />
                                     </SettingsField>
 
                                     <SettingsField
                                         id="consent_message"
-                                        label="Message"
-                                        description="The line under the heading. Left blank, the page shows the application's own description."
+                                        :label="t('Message')"
+                                        :description="
+                                            t(
+                                                'The line under the heading. Left blank, the page shows the application\'s own description.',
+                                            )
+                                        "
                                         :error="errors.consent_message"
                                     >
                                         <Textarea
@@ -792,13 +887,16 @@ function resetToDefaults() {
                                     <div class="grid gap-3">
                                         <div class="grid gap-1">
                                             <p class="text-sm font-medium">
-                                                What each scope says
+                                                {{ t('What each scope says') }}
                                             </p>
                                             <p
                                                 class="text-muted-foreground text-sm"
                                             >
-                                                Leave a scope blank to keep its
-                                                standard wording.
+                                                {{
+                                                    t(
+                                                        'Leave a scope blank to keep its standard wording.',
+                                                    )
+                                                }}
                                             </p>
                                         </div>
 
@@ -807,7 +905,11 @@ function resetToDefaults() {
                                                 .scopes"
                                             :id="`consent_scope_${scope.id}`"
                                             :key="scope.id"
-                                            :label="scope.id"
+                                            :label="
+                                                scopeLabels[scope.id]
+                                                    ? t(scopeLabels[scope.id])
+                                                    : scope.id
+                                            "
                                             :error="
                                                 errors[
                                                     `consent_scope_descriptions.${scope.id}`
@@ -822,7 +924,9 @@ function resetToDefaults() {
                                                     ]
                                                 "
                                                 :name="`consent_scope_descriptions[${scope.id}]`"
-                                                :placeholder="scope.description"
+                                                :placeholder="
+                                                    t(scope.description)
+                                                "
                                                 maxlength="160"
                                             />
                                         </SettingsField>
@@ -853,8 +957,12 @@ function resetToDefaults() {
 
                                     <SettingsField
                                         id="consent_privacy_url"
-                                        label="Privacy policy"
-                                        description="Your organisation's policy, linked under the buttons when set."
+                                        :label="t('Privacy policy')"
+                                        :description="
+                                            t(
+                                                'Your organisation\'s policy, linked under the buttons when set.',
+                                            )
+                                        "
                                         :error="errors.consent_privacy_url"
                                     >
                                         <Input
@@ -869,8 +977,12 @@ function resetToDefaults() {
 
                                     <SettingsField
                                         id="consent_terms_url"
-                                        label="Terms"
-                                        description="Your organisation's terms, linked under the buttons when set."
+                                        :label="t('Terms')"
+                                        :description="
+                                            t(
+                                                'Your organisation\'s terms, linked under the buttons when set.',
+                                            )
+                                        "
                                         :error="errors.consent_terms_url"
                                     >
                                         <Input
@@ -888,7 +1000,7 @@ function resetToDefaults() {
                             <SheetFooter class="border-t">
                                 <Button type="submit" :disabled="processing">
                                     <Spinner v-if="processing" />
-                                    Save consent
+                                    {{ t('Save consent') }}
                                 </Button>
                             </SheetFooter>
                         </Form>

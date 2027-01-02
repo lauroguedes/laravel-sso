@@ -29,13 +29,13 @@ class RedirectUri implements ValidationRule
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         if (! is_string($value) || $value === '') {
-            $fail('The :attribute must be a valid URL.');
+            $fail('The :attribute must be a valid URL.')->translate();
 
             return;
         }
 
         if (str_contains($value, '*')) {
-            $fail('The :attribute must not contain a wildcard. Redirect URIs are matched exactly.');
+            $fail('The :attribute must not contain a wildcard. Redirect URIs are matched exactly.')->translate();
 
             return;
         }
@@ -43,13 +43,13 @@ class RedirectUri implements ValidationRule
         $parts = parse_url($value);
 
         if ($parts === false || ! isset($parts['scheme'], $parts['host'])) {
-            $fail('The :attribute must be an absolute URL including a scheme and host.');
+            $fail('The :attribute must be an absolute URL including a scheme and host.')->translate();
 
             return;
         }
 
         if (isset($parts['fragment'])) {
-            $fail('The :attribute must not contain a fragment.');
+            $fail('The :attribute must not contain a fragment.')->translate();
 
             return;
         }
@@ -57,7 +57,7 @@ class RedirectUri implements ValidationRule
         $scheme = strtolower($parts['scheme']);
 
         if (! in_array($scheme, ['http', 'https'], true)) {
-            $fail('The :attribute must use the http or https scheme.');
+            $fail('The :attribute must use the http or https scheme.')->translate();
 
             return;
         }
@@ -70,7 +70,7 @@ class RedirectUri implements ValidationRule
             return;
         }
 
-        $fail('The :attribute must use HTTPS unless it points at a loopback address.');
+        $fail('The :attribute must use HTTPS unless it points at a loopback address.')->translate();
     }
 
     /**

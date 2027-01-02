@@ -31,10 +31,15 @@ import type {
     DataTableColumn,
     Paginator,
 } from '@/types/administration';
+import { useTranslations } from '@/composables/useTranslations';
+
+const { t } = useTranslations();
 
 defineOptions({
     layout: {
-        breadcrumbs: [{ title: 'Applications', href: index() }],
+        breadcrumbs: [
+            { title: 'Applications', translate: true, href: index() },
+        ],
     },
 });
 
@@ -48,13 +53,20 @@ const { applications, filters, applicationTypes } = defineProps<{
 const filterGroups = computed<FilterGroup[]>(() => [
     {
         key: 'status',
-        label: 'Status',
+        label: t('Status'),
         options: [
-            { value: 'enabled', label: 'Enabled' },
-            { value: 'disabled', label: 'Disabled' },
+            { value: 'enabled', label: t('Enabled') },
+            { value: 'disabled', label: t('Disabled') },
         ],
     },
-    { key: 'type', label: 'Type', options: applicationTypes },
+    {
+        key: 'type',
+        label: t('Type'),
+        options: applicationTypes.map(({ value, label }) => ({
+            value,
+            label: t(label),
+        })),
+    },
 ]);
 
 const columns: DataTableColumn[] = [
@@ -80,14 +92,20 @@ const confirmation = computed(() => {
 
     return action === 'revokeTokens'
         ? {
-              title: 'Revoke every token this application holds?',
-              description: `${application.name} will lose access immediately and everyone using it will be sent back to sign in. The application itself keeps working.`,
-              label: 'Revoke tokens',
+              title: t('Revoke every token this application holds?'),
+              description: t(
+                  ':application will lose access immediately and everyone using it will be sent back to sign in. The application itself keeps working.',
+                  { application: application.name },
+              ),
+              label: t('Revoke tokens'),
           }
         : {
-              title: 'Disable this application?',
-              description: `${application.name} will stop working immediately and every token it holds will be revoked.`,
-              label: 'Disable application',
+              title: t('Disable this application?'),
+              description: t(
+                  ':application will stop working immediately and every token it holds will be revoked.',
+                  { application: application.name },
+              ),
+              label: t('Disable application'),
           };
 });
 
@@ -131,19 +149,23 @@ const { search, sort, applySort, setFilter, goToPage } = useListingFilters(
 </script>
 
 <template>
-    <Head title="Applications" />
+    <Head :title="t('Applications')" />
 
     <div class="mx-auto w-full max-w-5xl space-y-6 px-4 py-8">
         <div class="flex flex-wrap items-start justify-between gap-4">
             <Heading
-                title="Applications"
-                description="OAuth2 and OpenID Connect clients that authenticate through this server"
+                :title="t('Applications')"
+                :description="
+                    t(
+                        'OAuth2 and OpenID Connect clients that authenticate through this server',
+                    )
+                "
             />
 
             <Button v-if="canAdminister" as-child>
                 <Link :href="create()">
                     <Plus class="size-4" />
-                    Add application
+                    {{ t('Add application') }}
                 </Link>
             </Button>
         </div>
@@ -153,14 +175,14 @@ const { search, sort, applySort, setFilter, goToPage } = useListingFilters(
             :rows="applications.data"
             :sort="sort"
             :row-key="(application) => application.id"
-            empty="No applications match this search."
+            :empty="t('No applications match this search.')"
             @update:sort="applySort"
         >
             <template #toolbar>
                 <SearchInput
                     v-model="search"
-                    placeholder="Search by name or client ID"
-                    label="Search applications"
+                    :placeholder="t('Search by name or client ID')"
+                    :label="t('Search applications')"
                 />
             </template>
 
@@ -205,15 +227,15 @@ const { search, sort, applySort, setFilter, goToPage } = useListingFilters(
                     >
                         {{ row.id }}
                     </code>
-                    <CopyButton :value="row.id" label="Copy client ID" />
+                    <CopyButton :value="row.id" :label="t('Copy client ID')" />
                 </div>
             </template>
 
             <template #cell-revoked="{ row }">
                 <StatusIndicator
                     :active="row.enabled"
-                    active-label="Enabled"
-                    inactive-label="Disabled"
+                    :active-label="t('Enabled')"
+                    :inactive-label="t('Disabled')"
                 />
             </template>
 
@@ -223,7 +245,9 @@ const { search, sort, applySort, setFilter, goToPage } = useListingFilters(
                         <Button
                             variant="ghost"
                             size="icon"
-                            :aria-label="`Actions for ${row.name}`"
+                            :aria-label="
+                                t('Actions for :name', { name: row.name })
+                            "
                         >
                             <MoreHorizontal class="size-4" />
                         </Button>
@@ -233,14 +257,14 @@ const { search, sort, applySort, setFilter, goToPage } = useListingFilters(
                         <DropdownMenuItem as-child>
                             <Link :href="show(row.id)">
                                 <Eye class="size-4" />
-                                View
+                                {{ t('View') }}
                             </Link>
                         </DropdownMenuItem>
 
                         <DropdownMenuItem v-if="row.can_manage" as-child>
                             <Link :href="edit(row.id)">
                                 <Pencil class="size-4" />
-                                Edit
+                                {{ t('Edit') }}
                             </Link>
                         </DropdownMenuItem>
 
@@ -256,7 +280,7 @@ const { search, sort, applySort, setFilter, goToPage } = useListingFilters(
                                 "
                             >
                                 <KeyRound class="size-4" />
-                                Revoke issued tokens
+                                {{ t('Revoke issued tokens') }}
                             </DropdownMenuItem>
 
                             <DropdownMenuItem
@@ -270,7 +294,7 @@ const { search, sort, applySort, setFilter, goToPage } = useListingFilters(
                                 "
                             >
                                 <Ban class="size-4" />
-                                Disable application
+                                {{ t('Disable application') }}
                             </DropdownMenuItem>
                         </template>
                     </DropdownMenuContent>

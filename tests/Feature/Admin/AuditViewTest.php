@@ -25,6 +25,16 @@ test('the audit page lists entries newest first', function () {
         ->where('entries.data.0.event', AuditEvent::UserLoginFailed->value));
 });
 
+test('the audit page translates known events but leaves external descriptions untouched', function () {
+    $this->audit->record(AuditEvent::UserLoginFailed);
+    $this->audit->record(AuditEvent::UserLoggedIn)->update(['event' => 'external', 'description' => 'Rose']);
+
+    $this->actingAs($this->admin)->get(route('audit.index', ['lang' => 'de']))
+        ->assertInertia(fn ($page) => $page
+            ->where('entries.data.0.label', 'Rose')
+            ->where('entries.data.1.label', 'Anmeldung fehlgeschlagen'));
+});
+
 test('the listing carries what the pager needs', function () {
     /*
      * The pager offers pages by number, which needs the count and the last

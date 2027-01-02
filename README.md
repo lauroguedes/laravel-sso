@@ -101,11 +101,15 @@ visitor. Read it online at
 
 ## Tests
 
+Install Chromium once after setup, then run the checks:
+
 ```bash
+npx playwright install chromium --only-shell
 composer ci:check
 ```
 
-Formatting, lint, front-end types, Pint, PHPStan level 7 and the test suite.
+Formatting, lint, front-end types, front-end and browser tests, Pint,
+PHPStan level 7 and the PHP test suite.
 
 ## Requirements
 

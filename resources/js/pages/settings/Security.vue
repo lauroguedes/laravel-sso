@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useTabInUrl } from '@/composables/useTabInUrl';
+import { useTranslations } from '@/composables/useTranslations';
 import { edit } from '@/routes/security';
 import type { Props as ManagePasskeysProps } from '@/components/ManagePasskeys.vue';
 import ManagePasskeys from '@/components/ManagePasskeys.vue';
@@ -23,6 +24,7 @@ type Props = {
     ManageTwoFactorProps;
 
 const props = defineProps<Props>();
+const { t } = useTranslations();
 
 /*
  * Changing a password is a redirect, so the tab has to survive it. The server
@@ -35,6 +37,7 @@ defineOptions({
         breadcrumbs: [
             {
                 title: 'Security settings',
+                translate: true,
                 href: edit(),
             },
         ],
@@ -43,13 +46,15 @@ defineOptions({
 </script>
 
 <template>
-    <Head title="Security settings" />
+    <Head :title="t('Security settings')" />
 
     <div class="space-y-6">
         <Heading
             variant="small"
-            title="Security"
-            description="Your password, and the second factors that stand behind it"
+            :title="t('Security')"
+            :description="
+                t('Your password, and the second factors that stand behind it')
+            "
         />
 
         <Tabs
@@ -58,19 +63,22 @@ defineOptions({
             @update:model-value="rememberTab"
         >
             <TabsList>
-                <TabsTrigger value="password">Password</TabsTrigger>
+                <TabsTrigger value="password">{{ t('Password') }}</TabsTrigger>
                 <TabsTrigger v-if="canManageTwoFactor" value="two-factor">
-                    Two-factor
+                    {{ t('Two-factor') }}
                 </TabsTrigger>
                 <TabsTrigger v-if="canManagePasskeys" value="passkeys">
-                    Passkeys
+                    {{ t('Passkeys') }}
                 </TabsTrigger>
             </TabsList>
 
             <TabsContent value="password" class="space-y-6">
                 <p class="text-muted-foreground text-sm">
-                    Use a long, random password, and change it if you have any
-                    reason to think somebody else knows it.
+                    {{
+                        t(
+                            'Use a long, random password, and change it if you have any reason to think somebody else knows it.',
+                        )
+                    }}
                 </p>
 
                 <Form
@@ -88,37 +96,39 @@ defineOptions({
                     v-slot="{ errors, processing }"
                 >
                     <div class="grid gap-2">
-                        <Label for="current_password">Current password</Label>
+                        <Label for="current_password">{{
+                            t('Current password')
+                        }}</Label>
                         <PasswordInput
                             id="current_password"
                             name="current_password"
                             autocomplete="current-password"
-                            placeholder="Current password"
+                            :placeholder="t('Current password')"
                         />
                         <InputError :message="errors.current_password" />
                     </div>
 
                     <div class="grid gap-2">
-                        <Label for="password">New password</Label>
+                        <Label for="password">{{ t('New password') }}</Label>
                         <PasswordInput
                             id="password"
                             name="password"
                             autocomplete="new-password"
-                            placeholder="New password"
+                            :placeholder="t('New password')"
                             :passwordrules="props.passwordRules"
                         />
                         <InputError :message="errors.password" />
                     </div>
 
                     <div class="grid gap-2">
-                        <Label for="password_confirmation"
-                            >Confirm password</Label
-                        >
+                        <Label for="password_confirmation">{{
+                            t('Confirm password')
+                        }}</Label>
                         <PasswordInput
                             id="password_confirmation"
                             name="password_confirmation"
                             autocomplete="new-password"
-                            placeholder="Confirm password"
+                            :placeholder="t('Confirm password')"
                             :passwordrules="props.passwordRules"
                         />
                         <InputError :message="errors.password_confirmation" />
@@ -129,7 +139,7 @@ defineOptions({
                             :disabled="processing"
                             data-test="update-password-button"
                         >
-                            Save
+                            {{ t('Save') }}
                         </Button>
                     </div>
                 </Form>
@@ -137,8 +147,11 @@ defineOptions({
 
             <TabsContent value="two-factor" class="space-y-6">
                 <p class="text-muted-foreground text-sm">
-                    A code from an app on your phone, asked for after your
-                    password.
+                    {{
+                        t(
+                            'A code from an app on your phone, asked for after your password.',
+                        )
+                    }}
                 </p>
 
                 <ManageTwoFactor
@@ -150,8 +163,11 @@ defineOptions({
 
             <TabsContent value="passkeys" class="space-y-6">
                 <p class="text-muted-foreground text-sm">
-                    Sign in with your device instead of a password. A passkey
-                    cannot be phished or reused anywhere else.
+                    {{
+                        t(
+                            'Sign in with your device instead of a password. A passkey cannot be phished or reused anywhere else.',
+                        )
+                    }}
                 </p>
 
                 <ManagePasskeys

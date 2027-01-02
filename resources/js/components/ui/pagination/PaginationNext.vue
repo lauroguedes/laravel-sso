@@ -7,6 +7,9 @@ import { reactiveOmit } from "@vueuse/core"
 import { PaginationNext, useForwardProps } from "reka-ui"
 import { cn } from "@/lib/utils"
 import { buttonVariants } from "@/components/ui/button"
+import { useTranslations } from "@/composables/useTranslations"
+
+const { t } = useTranslations()
 
 const props = withDefaults(defineProps<PaginationNextProps & {
   size?: ButtonVariants["size"]
@@ -26,7 +29,7 @@ const forwarded = useForwardProps(delegatedProps)
     v-bind="forwarded"
   >
     <slot>
-      <span class="hidden sm:block">Next</span>
+      <span class="hidden sm:block">{{ t('Next') }}</span>
       <ChevronRightIcon />
     </slot>
   </PaginationNext>

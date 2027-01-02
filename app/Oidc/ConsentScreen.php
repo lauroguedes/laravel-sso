@@ -61,10 +61,16 @@ class ConsentScreen
         $wording = (array) $this->settings->get('consent_scope_descriptions');
         $standard = array_column($this->scopes->all(), 'description', 'id');
 
-        return array_values(array_map(fn (Scope $scope): array => [
-            'id' => $scope->id,
-            'description' => $wording[$scope->id] ?? $standard[$scope->id] ?? $scope->description,
-        ], $scopes));
+        return array_values(array_map(function (Scope $scope) use ($wording, $standard): array {
+            $description = $wording[$scope->id] ?? null;
+
+            return [
+                'id' => $scope->id,
+                'description' => is_string($description)
+                    ? $description
+                    : __($standard[$scope->id] ?? $scope->description),
+            ];
+        }, $scopes));
     }
 
     /**
@@ -79,11 +85,16 @@ class ConsentScreen
     {
         $named = fn (mixed $text): ?string => is_string($text) ? str_replace('{application}', $client->name, $text) : null;
         $description = $client->getAttribute('description');
+        $heading = $this->settings->get('consent_heading');
+
+        if ($heading === 'Continue to {application}') {
+            $heading = __($heading);
+        }
 
         return [
-            'heading' => (string) $named($this->settings->get('consent_heading')),
+            'heading' => (string) $named($heading),
             'message' => $named($this->settings->get('consent_message'))
-                ?? (is_string($description) && $description !== '' ? $description : self::DEFAULT_MESSAGE),
+                ?? (is_string($description) && $description !== '' ? $description : __(self::DEFAULT_MESSAGE)),
             'switchAccountUrl' => $this->settings->get('consent_show_account') === true
                 ? $request->fullUrlWithQuery(['prompt' => 'login'])
                 : null,

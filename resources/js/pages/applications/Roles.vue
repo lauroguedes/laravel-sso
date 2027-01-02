@@ -18,6 +18,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { useTranslations } from '@/composables/useTranslations';
 import { index } from '@/routes/applications';
 import {
     destroy as destroyPermission,
@@ -37,7 +38,9 @@ import type {
 
 defineOptions({
     layout: {
-        breadcrumbs: [{ title: 'Applications', href: index() }],
+        breadcrumbs: [
+            { title: 'Applications', translate: true, href: index() },
+        ],
     },
 });
 
@@ -49,6 +52,7 @@ const { application, roles, permissions } = defineProps<{
     permissions: ApplicationPermissionSummary[];
     canManage: boolean;
 }>();
+const { t } = useTranslations();
 
 const permissionOptions = computed(() =>
     permissions.map((permission) => ({
@@ -71,19 +75,27 @@ function removePermission(permission: ApplicationPermissionSummary) {
 </script>
 
 <template>
-    <Head :title="`${application.name} roles`" />
+    <Head :title="t(':application roles', { application: application.name })" />
 
     <ApplicationLayout
         :application="application"
         :sections="sections"
-        description="Roles and permissions this application recognises. They are reported to the application in a token; the application enforces them."
+        :description="
+            t(
+                'Roles and permissions this application recognises. They are reported to the application in a token; the application enforces them.',
+            )
+        "
         :can-manage="canManageApplication"
     >
         <Card>
             <CardHeader>
-                <CardTitle>Permissions</CardTitle>
+                <CardTitle>{{ t('Permissions') }}</CardTitle>
                 <CardDescription>
-                    The capabilities this application recognises, such as
+                    {{
+                        t(
+                            'The capabilities this application recognises, such as',
+                        )
+                    }}
                     <code class="font-mono">reports.view</code>.
                 </CardDescription>
             </CardHeader>
@@ -112,15 +124,24 @@ function removePermission(permission: ApplicationPermissionSummary) {
 
                         <DangerousAction
                             v-if="canManage"
-                            title="Remove this permission?"
-                            :description="`${permission.name} will be removed from every role that grants it, and will stop appearing in tokens.`"
-                            confirm-label="Remove permission"
+                            :title="t('Remove this permission?')"
+                            :description="
+                                t(
+                                    ':permission will be removed from every role that grants it, and will stop appearing in tokens.',
+                                    { permission: permission.name },
+                                )
+                            "
+                            :confirm-label="t('Remove permission')"
                             @confirm="removePermission(permission)"
                         >
                             <Button
                                 variant="ghost"
                                 size="icon"
-                                :aria-label="`Remove ${permission.name}`"
+                                :aria-label="
+                                    t('Remove :permission', {
+                                        permission: permission.name,
+                                    })
+                                "
                             >
                                 <X class="size-4" />
                             </Button>
@@ -129,7 +150,7 @@ function removePermission(permission: ApplicationPermissionSummary) {
                 </ul>
 
                 <p v-else class="text-muted-foreground text-sm">
-                    No permissions defined yet.
+                    {{ t('No permissions defined yet.') }}
                 </p>
 
                 <Form
@@ -141,7 +162,7 @@ function removePermission(permission: ApplicationPermissionSummary) {
                 >
                     <div class="min-w-48 flex-1">
                         <Label for="permission-name" class="sr-only">
-                            Permission name
+                            {{ t('Permission name') }}
                         </Label>
                         <Input
                             id="permission-name"
@@ -155,12 +176,12 @@ function removePermission(permission: ApplicationPermissionSummary) {
 
                     <div class="min-w-48 flex-1">
                         <Label for="permission-description" class="sr-only">
-                            Description
+                            {{ t('Description') }}
                         </Label>
                         <Input
                             id="permission-description"
                             name="description"
-                            placeholder="What it allows (optional)"
+                            :placeholder="t('What it allows (optional)')"
                         />
                         <InputError
                             class="mt-1"
@@ -171,7 +192,7 @@ function removePermission(permission: ApplicationPermissionSummary) {
                     <Button type="submit" :disabled="processing">
                         <Spinner v-if="processing" />
                         <Plus v-else class="size-4" />
-                        Add
+                        {{ t('Add') }}
                     </Button>
                 </Form>
             </CardContent>
@@ -179,9 +200,11 @@ function removePermission(permission: ApplicationPermissionSummary) {
 
         <Card>
             <CardHeader>
-                <CardTitle>Roles</CardTitle>
+                <CardTitle>{{ t('Roles') }}</CardTitle>
                 <CardDescription>
-                    A user holds at most one role in this application.
+                    {{
+                        t('A user holds at most one role in this application.')
+                    }}
                 </CardDescription>
             </CardHeader>
 
@@ -223,19 +246,31 @@ function removePermission(permission: ApplicationPermissionSummary) {
                                         editing === role.id ? null : role.id
                                 "
                             >
-                                {{ editing === role.id ? 'Close' : 'Edit' }}
+                                {{
+                                    editing === role.id ? t('Close') : t('Edit')
+                                }}
                             </Button>
 
                             <DangerousAction
-                                title="Remove this role?"
-                                :description="`Users who hold ${role.name} keep their access to ${application.name} but lose the role and its permissions.`"
-                                confirm-label="Remove role"
+                                :title="t('Remove this role?')"
+                                :description="
+                                    t(
+                                        'Users who hold :role keep their access to :application but lose the role and its permissions.',
+                                        {
+                                            role: role.name,
+                                            application: application.name,
+                                        },
+                                    )
+                                "
+                                :confirm-label="t('Remove role')"
                                 @confirm="removeRole(role)"
                             >
                                 <Button
                                     variant="ghost"
                                     size="icon"
-                                    :aria-label="`Remove ${role.name}`"
+                                    :aria-label="
+                                        t('Remove :role', { role: role.name })
+                                    "
                                 >
                                     <X class="size-4" />
                                 </Button>
@@ -259,7 +294,7 @@ function removePermission(permission: ApplicationPermissionSummary) {
                             v-if="role.permissions.length === 0"
                             class="text-muted-foreground text-sm"
                         >
-                            Grants no permissions.
+                            {{ t('Grants no permissions.') }}
                         </span>
                     </div>
 
@@ -271,7 +306,9 @@ function removePermission(permission: ApplicationPermissionSummary) {
                         @success="editing = null"
                     >
                         <div class="grid gap-2">
-                            <Label :for="`role-name-${role.id}`">Name</Label>
+                            <Label :for="`role-name-${role.id}`">{{
+                                t('Name')
+                            }}</Label>
                             <Input
                                 :id="`role-name-${role.id}`"
                                 name="name"
@@ -283,7 +320,7 @@ function removePermission(permission: ApplicationPermissionSummary) {
 
                         <div class="grid gap-2">
                             <Label :for="`role-description-${role.id}`">
-                                Description
+                                {{ t('Description') }}
                             </Label>
                             <Input
                                 :id="`role-description-${role.id}`"
@@ -295,7 +332,7 @@ function removePermission(permission: ApplicationPermissionSummary) {
 
                         <fieldset class="grid gap-2">
                             <legend class="mb-2 text-sm font-medium">
-                                Permissions
+                                {{ t('Permissions') }}
                             </legend>
 
                             <CheckboxFields
@@ -307,13 +344,15 @@ function removePermission(permission: ApplicationPermissionSummary) {
                                 :errors="errors"
                                 error-key="permissions"
                                 mono
-                                empty-message="Add a permission above first."
+                                :empty-message="
+                                    t('Add a permission above first.')
+                                "
                             />
                         </fieldset>
 
                         <Button type="submit" size="sm" :disabled="processing">
                             <Spinner v-if="processing" />
-                            Save role
+                            {{ t('Save role') }}
                         </Button>
                     </Form>
                 </div>
@@ -322,7 +361,7 @@ function removePermission(permission: ApplicationPermissionSummary) {
                     v-if="roles.length === 0"
                     class="text-muted-foreground text-sm"
                 >
-                    No roles defined yet.
+                    {{ t('No roles defined yet.') }}
                 </p>
 
                 <Form
@@ -333,11 +372,13 @@ function removePermission(permission: ApplicationPermissionSummary) {
                     v-slot="{ errors, processing }"
                 >
                     <div class="min-w-48 flex-1">
-                        <Label for="role-name" class="sr-only">Role name</Label>
+                        <Label for="role-name" class="sr-only">{{
+                            t('Role name')
+                        }}</Label>
                         <Input
                             id="role-name"
                             name="name"
-                            placeholder="Analyst"
+                            :placeholder="t('Analyst')"
                             required
                         />
                         <InputError class="mt-1" :message="errors.name" />
@@ -345,12 +386,12 @@ function removePermission(permission: ApplicationPermissionSummary) {
 
                     <div class="min-w-48 flex-1">
                         <Label for="role-description" class="sr-only">
-                            Description
+                            {{ t('Description') }}
                         </Label>
                         <Input
                             id="role-description"
                             name="description"
-                            placeholder="What it is for (optional)"
+                            :placeholder="t('What it is for (optional)')"
                         />
                         <InputError
                             class="mt-1"
@@ -361,7 +402,7 @@ function removePermission(permission: ApplicationPermissionSummary) {
                     <Button type="submit" :disabled="processing">
                         <Spinner v-if="processing" />
                         <Plus v-else class="size-4" />
-                        Add role
+                        {{ t('Add role') }}
                     </Button>
                 </Form>
             </CardContent>
